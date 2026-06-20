@@ -1,4 +1,4 @@
-# 🧠 mini-llm — Build a Language Model from Scratch
+# 🧠 llm-from-scratch-visualized
 
 > **A practical, beginner-friendly guide to understanding how LLMs like ChatGPT actually work — by building one.**
 
