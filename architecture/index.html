@@ -1,0 +1,3796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern AI Development Architecture Diagram</title>
+  <meta name="description" content="An interactive, responsive component diagram mapping the 9 layers of modern AI development architecture, including data pipelines, training infrastructure, safety alignment, and agent applications." />
+  
+  <!-- Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Design System & Variables ───────────────────────────────────── */
+    :root {
+      --bg-dark: #05070f;
+      --bg-card: rgba(13, 17, 28, 0.7);
+      --bg-card-hover: rgba(20, 27, 45, 0.85);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-color-hover: rgba(255, 255, 255, 0.18);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      /* Color tokens for architectural layers */
+      --color-l1: #38bdf8; /* Blue */
+      --color-l2: #6366f1; /* Indigo */
+      --color-l3: #a855f7; /* Purple */
+      --color-l4: #ec4899; /* Pink */
+      --color-l5: #f43f5e; /* Rose */
+      --color-l6: #f97316; /* Orange */
+      --color-l7: #eab308; /* Yellow */
+      --color-l8: #10b981; /* Emerald */
+      --color-l9: #14b8a6; /* Teal */
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      
+      --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ── Reset & Core Styles ─────────────────────────────────────────── */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-dark);
+    }
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #111827 0%, #05070f 60%);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 80px;
+    }
+
+    /* ── Custom Scrollbar ────────────────────────────────────────────── */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ── Floating Background Elements ────────────────────────────────── */
+    .orbs {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.12;
+      mix-blend-mode: screen;
+    }
+    .orb-1 { width: 600px; height: 600px; background: var(--color-l3); top: -100px; left: -100px; }
+    .orb-2 { width: 500px; height: 500px; background: var(--color-l1); bottom: 10%; right: -100px; }
+    .orb-3 { width: 400px; height: 400px; background: var(--color-l8); top: 40%; left: 30%; }
+
+    /* ── Layout & Wrapper ────────────────────────────────────────────── */
+    header {
+      text-align: center;
+      padding: 60px 20px 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    header p {
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      color: var(--text-muted);
+      max-width: 750px;
+      margin: 0 auto 20px;
+      font-weight: 400;
+    }
+
+    /* ── View Switcher styles ────────────────────────────────────────── */
+    .view-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 10px auto 24px;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      padding: 6px;
+      border-radius: 40px;
+      backdrop-filter: blur(10px);
+    }
+
+    .view-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 10px 18px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .view-tab:hover {
+      color: var(--text-main);
+    }
+
+    .view-tab.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(168, 85, 247, 0.25) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(168, 85, 247, 0.2);
+    }
+
+    /* ── Action Bar / Controls ────────────────────────────────────────── */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 12px 24px;
+      border-radius: 30px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition-smooth);
+      backdrop-filter: blur(10px);
+    }
+    
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%);
+      border-color: rgba(168, 85, 247, 0.4);
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.35) 0%, rgba(168, 85, 247, 0.35) 100%);
+      border-color: rgba(168, 85, 247, 0.6);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.35);
+    }
+
+    /* ── Workflow Filters Style ──────────────────────────────────────── */
+    .workflow-filters {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    
+    .btn-wf {
+      font-size: 0.85rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      backdrop-filter: blur(5px);
+    }
+
+    .btn-wf:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-wf.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%);
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #fff;
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.25);
+    }
+
+    /* ── Architecture Container ──────────────────────────────────────── */
+    .arch-container {
+      position: relative;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px 0 160px; /* Leave space on the left for the feedback loop SVG */
+      transition: var(--transition-smooth);
+    }
+    
+    @media (max-width: 1024px) {
+      .arch-container {
+        padding-left: 20px;
+      }
+      #feedback-loop-svg {
+        display: none;
+      }
+    }
+
+    /* Card dimming when a workflow is active */
+    .arch-container.wf-filtering .card {
+      opacity: 0.15;
+      pointer-events: none;
+      filter: grayscale(70%);
+      transform: scale(0.97);
+    }
+
+    .arch-container.wf-filtering .card.wf-highlighted {
+      opacity: 1;
+      pointer-events: auto;
+      filter: none;
+      transform: none;
+      border-color: var(--layer-color);
+      box-shadow: 0 0 15px var(--layer-color-shadow);
+      background: var(--bg-card-hover);
+    }
+
+    /* ── Dynamic Feedback Loop SVG ────────────────────────────────────── */
+    #feedback-loop-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 160px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+    
+    .loop-line {
+      fill: none;
+      stroke-width: 3;
+      stroke-dasharray: 8 6;
+      animation: flow-dash 1.8s linear infinite;
+    }
+
+    @keyframes flow-dash {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+
+    /* ── Layer Rows ─────────────────────────────────────────────────── */
+    .layer-row {
+      display: flex;
+      flex-direction: row;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      margin-bottom: 24px;
+      backdrop-filter: blur(12px);
+      transition: var(--transition-smooth);
+      position: relative;
+      min-height: 120px;
+    }
+
+    .layer-row::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      border-top-left-radius: var(--radius-lg);
+      border-bottom-left-radius: var(--radius-lg);
+      background-color: var(--layer-color);
+    }
+
+    .layer-row:hover {
+      border-color: var(--border-color-hover);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Layer Sidebar Name / Number */
+    .layer-info {
+      width: 180px;
+      flex-shrink: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    .layer-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--layer-color);
+      margin-bottom: 4px;
+    }
+
+    .layer-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+
+    /* Anchor element for feedback loop */
+    .loop-anchor {
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--layer-color);
+      border: 3px solid var(--bg-dark);
+      box-shadow: 0 0 10px var(--layer-color);
+    }
+
+    /* Component Cards Content Pane */
+    .layer-components {
+      flex: 1;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      align-content: center;
+    }
+
+    @media (max-width: 768px) {
+      .layer-row {
+        flex-direction: column;
+      }
+      .layer-info {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 16px 20px;
+      }
+      .layer-components {
+        padding: 16px 20px;
+        grid-template-columns: 1fr;
+      }
+      .loop-anchor {
+        display: none;
+      }
+    }
+
+    /* ── Component Cards ─────────────────────────────────────────────── */
+    .card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 90px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(800px circle at var(--x, 0) var(--y, 0), rgba(255, 255, 255, 0.05), transparent 40%);
+      pointer-events: none;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      transition: var(--transition-smooth);
+    }
+
+    .card-tools {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tool-tag {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+    }
+
+    /* Hover animations */
+    .card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--layer-color);
+      background: var(--bg-card-hover);
+      box-shadow: 0 10px 20px -10px var(--layer-color-shadow);
+    }
+
+    .card:hover .card-title {
+      color: var(--layer-color);
+    }
+
+    .card:hover .tool-tag {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+    }
+
+    /* Feedback loop pulse highlight trigger */
+    .card.pulse-highlight {
+      transform: scale(1.05);
+      border-color: var(--layer-color);
+      box-shadow: 0 0 25px var(--layer-color);
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* ── Layer Color Variations ──────────────────────────────────────── */
+    #layer-1 { --layer-color: var(--color-l1); --layer-color-shadow: rgba(56, 189, 248, 0.35); }
+    #layer-2 { --layer-color: var(--color-l2); --layer-color-shadow: rgba(99, 102, 241, 0.35); }
+    #layer-3 { --layer-color: var(--color-l3); --layer-color-shadow: rgba(168, 85, 247, 0.35); }
+    #layer-4 { --layer-color: var(--color-l4); --layer-color-shadow: rgba(236, 72, 153, 0.35); }
+    #layer-5 { --layer-color: var(--color-l5); --layer-color-shadow: rgba(244, 63, 94, 0.35); }
+    #layer-6 { --layer-color: var(--color-l6); --layer-color-shadow: rgba(249, 115, 22, 0.35); }
+    #layer-7 { --layer-color: var(--color-l7); --layer-color-shadow: rgba(234, 179, 8, 0.35); }
+    #layer-8 { --layer-color: var(--color-l8); --layer-color-shadow: rgba(16, 185, 129, 0.35); }
+    #layer-9 { --layer-color: var(--color-l9); --layer-color-shadow: rgba(20, 184, 166, 0.35); }
+
+    /* ── Transformer Core Panel Layout ────────────────────────────────── */
+    .core-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 340px;
+      gap: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .core-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .core-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .core-card h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+      margin-bottom: 2px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .input-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .text-input {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      outline: none;
+      font-size: 0.9rem;
+      transition: var(--transition-smooth);
+    }
+    .text-input:focus {
+      border-color: var(--color-l3);
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--border-color);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+    }
+    .toggle-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(255,255,255,0.06);
+      transition: .3s;
+      border-radius: 22px;
+      border: 1px solid var(--border-color);
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: var(--color-l8);
+    }
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    .matrix-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .matrix-grid {
+      display: grid;
+      gap: 6px;
+      width: 100%;
+      position: relative;
+    }
+    .matrix-axis-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+    }
+    .matrix-cell {
+      aspect-ratio: 1.15;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+    .matrix-cell-bg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(168, 85, 247, 0.18);
+      transition: var(--transition-smooth);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .matrix-cell-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+    .matrix-cell-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .matrix-cell-lbl {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .matrix-cell:hover {
+      border-color: var(--color-l3);
+      background: rgba(255, 255, 255, 0.06);
+      transform: scale(1.04);
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.2);
+    }
+
+    .matrix-cell.masked {
+      background: rgba(0, 0, 0, 0.4);
+      border-color: rgba(255, 255, 255, 0.03);
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .matrix-cell.masked .matrix-cell-bg {
+      display: none;
+    }
+    .matrix-cell.masked:hover {
+      border-color: var(--border-color);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .col-headers {
+      display: grid;
+      gap: 6px;
+      width: 100%;
+      margin-bottom: -2px;
+      padding-left: 56px;
+    }
+    .row-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .row-label {
+      width: 44px;
+      text-align: right;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .col-label {
+      text-align: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .math-inspector {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .math-step {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .math-step-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-l3);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .math-step-formula {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      line-height: 1.4;
+      word-break: break-all;
+    }
+    .math-step-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .pipeline-section {
+      max-width: 1400px;
+      margin: 40px auto 0;
+      padding: 0 20px;
+    }
+    .pipeline-section h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .pipeline-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+    .pipeline-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      position: relative;
+    }
+    .pipeline-card-num {
+      background: rgba(168, 85, 247, 0.1);
+      color: var(--color-l3);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin: 0 auto 10px;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+    .pipeline-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .pipeline-card-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Details Dialog (Modal) */
+    dialog {
+      border: 1px solid var(--border-color);
+      background: #0b0f19;
+      color: var(--text-main);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      padding: 32px;
+      max-width: 600px;
+      width: 90%;
+      margin: auto;
+      outline: none;
+      backdrop-filter: blur(20px);
+    }
+    
+    dialog::backdrop {
+      background: rgba(5, 7, 15, 0.75);
+      backdrop-filter: blur(8px);
+    }
+
+    dialog[open] {
+      animation: modal-show 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @keyframes modal-show {
+      from {
+        transform: scale(0.92) translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+    }
+
+    .modal-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-layer-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 4px;
+      width: fit-content;
+      color: #fff;
+    }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition-smooth);
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-section h4 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .modal-desc {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .modal-tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .modal-tool-badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-main);
+    }
+
+    .modal-code-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-code-wrap {
+      background: #020408;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    .modal-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: #9cdcfe;
+      line-height: 1.5;
+      white-space: pre;
+    }
+
+    /* ── Model Evolution & Arena view styling ── */
+    .evolution-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 28px;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .evolution-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Timeline Section */
+    .timeline-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .timeline-list {
+      position: relative;
+      padding-left: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .timeline-list::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -26px;
+      top: 20px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      border: 2px solid var(--bg-dark);
+      transition: var(--transition-smooth);
+      box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+    }
+
+    .timeline-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateX(4px);
+    }
+
+    .timeline-item.active {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border-color: var(--timeline-color, rgba(168, 85, 247, 0.5));
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+    }
+
+    .timeline-item.active::before {
+      background: var(--timeline-color, var(--color-l3));
+      box-shadow: 0 0 10px var(--timeline-color, var(--color-l3));
+      transform: scale(1.3);
+    }
+
+    .timeline-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .timeline-year {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--timeline-color, var(--color-l3));
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .timeline-tech {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .timeline-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Accordion Details Styling */
+    .timeline-details {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-top: 0;
+      padding-top: 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      border-top: 1px solid transparent;
+    }
+
+    .timeline-item.active .timeline-details {
+      max-height: 250px;
+      opacity: 1;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .milestone-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .stat-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .stat-lbl {
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Arena User Instructions & Task Banner */
+    .arena-guide-banner {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(20, 184, 166, 0.04) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 1400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .arena-guide-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--color-l1);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .task-desc-banner {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    /* Model Arena */
+    .arena-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .arena-selectors {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .btn-arena {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      text-align: center;
+    }
+
+    .btn-arena:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-arena.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%);
+      border-color: var(--color-l3);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(168, 85, 247, 0.15);
+    }
+
+    /* Task selectors */
+    .task-selectors {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-task {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 8px 16px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-task:hover {
+      color: var(--text-main);
+    }
+
+    .btn-task.active {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Simulation display panel */
+    .sim-panel {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      min-height: 280px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .sim-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sim-status-badge {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    /* Reasoning simulator layout */
+    .reasoning-terminal {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #a7f3d0;
+      background: #020408;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      height: 200px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      white-space: pre-wrap;
+    }
+
+    .reasoning-step-header {
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      user-select: none;
+      margin-top: 4px;
+    }
+
+    .reasoning-step-header:hover {
+      color: var(--text-main);
+    }
+
+    .reasoning-step-body {
+      padding-left: 14px;
+      color: #94a3b8;
+      border-left: 2px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 8px;
+    }
+
+    /* Agent flow animation styling */
+    .agent-flow-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      position: relative;
+    }
+
+    .agent-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 90px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .agent-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.2rem;
+      transition: var(--transition-smooth);
+    }
+
+    .agent-node.active .agent-circle {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(168, 85, 247, 0.3) 100%);
+      border-color: var(--color-l3);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+      transform: scale(1.1);
+    }
+
+    .agent-node-lbl {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .agent-node.active .agent-node-lbl {
+      color: var(--text-main);
+    }
+
+    .agent-connector {
+      flex: 1;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .agent-connector-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--color-l3), var(--color-l1));
+      transition: width 1s linear;
+    }
+
+    .agent-terminal {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      background: #020408;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      color: #38bdf8;
+      min-height: 80px;
+      white-space: pre-wrap;
+    }
+
+    /* Needle in a haystack visual grid */
+    .needle-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .needle-cell {
+      aspect-ratio: 1;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 3px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.5rem;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .needle-cell.scanned {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    .needle-cell.target {
+      background: rgba(16, 185, 129, 0.3);
+      border-color: #10b981;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      animation: pulse-green 1.5s infinite alternate;
+    }
+
+    @keyframes pulse-green {
+      from { box-shadow: 0 0 4px rgba(16, 185, 129, 0.4); }
+      to { box-shadow: 0 0 12px rgba(16, 185, 129, 0.8); }
+    }
+
+    .needle-info {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* Structured JSON Schema layout */
+    .structured-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .structured-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .structured-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .structured-box h5 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .structured-input-pane {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .structured-output-pane {
+      background: #020408;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: #fca5a5;
+      height: 180px;
+      overflow-y: auto;
+    }
+
+    /* Stats Board for models */
+    .arena-metrics-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .arena-metrics-board {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      backdrop-filter: blur(8px);
+    }
+
+    .metric-card-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .metric-card-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Simulation Control Action Button */
+    .btn-sim-action {
+      align-self: flex-start;
+      margin-top: 10px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-color);
+      max-width: 1200px;
+      margin: 60px auto 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Background Orbs -->
+  <div class="orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <h1>Modern AI Development Architecture</h1>
+    <p>An interactive guide to the complete enterprise lifecycle stack for training, serving, aligning, and observing foundation models and intelligent agents.</p>
+
+    <!-- Top Tab Navigation -->
+    <div class="view-switcher">
+      <button class="view-tab active" id="view-tab-ops" onclick="switchView('ops')">🏗️ Production MLOps Stack</button>
+      <button class="view-tab" id="view-tab-core" onclick="switchView('core')">🔬 Transformer Neural Core</button>
+      <button class="view-tab" id="view-tab-evolution" onclick="switchView('evolution')">🔮 Model Evolution & Arena</button>
+    </div>
+    
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn btn-primary" id="btn-trigger-pulse">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        Simulate Feedback Loop
+      </button>
+      <button class="btn" id="btn-expand-all">Expand Explanations</button>
+    </div>
+
+    <!-- Workflow Filter Row -->
+    <div class="workflow-filters">
+      <span style="font-size: 0.85rem; color: var(--text-muted); margin-right: 4px; font-weight: 600; font-family: 'Outfit', sans-serif; text-transform: uppercase; letter-spacing: 0.05em;">Interactive Paths:</span>
+      <button class="btn-wf" data-wf="rag">RAG Application Pipeline</button>
+      <button class="btn-wf" data-wf="finetuning">Fine-Tuning Lifecycle</button>
+      <button class="btn-wf" data-wf="agents">Autonomous Agent Loop</button>
+      <button class="btn-wf active" data-wf="all">Reset (Show All)</button>
+    </div>
+  </header>
+
+  <!-- Interactive Diagram Wrapper (Ops View) -->
+  <div id="ops-view" class="tab-panel">
+    <div class="arch-container" id="diagram-container">
+      
+      <!-- Feedback Loop SVG (Dynamic Path) -->
+      <svg id="feedback-loop-svg">
+        <defs>
+          <!-- Arrowhead Marker -->
+          <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--color-l1)"/>
+          </marker>
+          <!-- Path Color Gradient (Observability Emerald to Data Sources Blue) -->
+          <linearGradient id="loop-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="var(--color-l8)" />
+            <stop offset="25%" stop-color="var(--color-l5)" />
+            <stop offset="50%" stop-color="var(--color-l3)" />
+            <stop offset="100%" stop-color="var(--color-l1)" />
+          </linearGradient>
+        </defs>
+        
+        <!-- Feedback Bezier Loop Curve -->
+        <path class="loop-line" id="loop-path" stroke="url(#loop-grad)" marker-end="url(#arrow)" d="" />
+        
+        <!-- Glowing Animated Dot Circle -->
+        <circle id="flow-pulse" r="6" fill="#10b981" style="display: none;">
+          <animateMotion id="pulse-animation" dur="1.8s" repeatCount="1" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" />
+        </circle>
+      </svg>
+
+      <!-- Layer 1 -->
+      <div class="layer-row" id="layer-1">
+        <div class="layer-info">
+          <div class="loop-anchor" id="anchor-l1-in"></div>
+          <span class="layer-num">Layer 1</span>
+          <h2 class="layer-title">Data sources</h2>
+        </div>
+        <div class="layer-components">
+          <div class="card" data-id="structured-data">
+            <div class="card-title">Structured data</div>
+            <div class="card-tools">
+              <span class="tool-tag">Databases</span>
+              <span class="tool-tag">SQL Tables</span>
+            </div>
+          </div>
+          <div class="card" data-id="unstructured-data">
+            <div class="card-title">Unstructured data</div>
+            <div class="card-tools">
+              <span class="tool-tag">Text</span>
+              <span class="tool-tag">Images</span>
+              <span class="tool-tag">Audio</span>
+            </div>
+          </div>
+          <div class="card" data-id="streaming-data">
+            <div class="card-title">Streaming data</div>
+            <div class="card-tools">
+              <span class="tool-tag">Real-time Events</span>
+            </div>
+          </div>
+          <div class="card" data-id="synthetic-data">
+            <div class="card-title">Synthetic data</div>
+            <div class="card-tools">
+              <span class="tool-tag">Augmentation</span>
+            </div>
+          </div>
+          <div class="card" data-id="data-lake">
+            <div class="card-title">Data lake</div>
+            <div class="card-tools">
+              <span class="tool-tag">Raw storage</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 2 -->
+      <div class="layer-row" id="layer-2">
+        <div class="layer-info">
+          <span class="layer-num">Layer 2</span>
+          <h2 class="layer-title">Data pipeline</h2>
+        </div>
+        <div class="layer-components">
+          <div class="card" data-id="data-ingestion">
+            <div class="card-title">Data ingestion</div>
+            <div class="card-tools">
+              <span class="tool-tag">Kafka</span>
+              <span class="tool-tag">Spark</span>
+            </div>
+          </div>
+          <div class="card" data-id="feature-engineering">
+            <div class="card-title">Feature engineering</div>
+            <div class="card-tools">
+              <span class="tool-tag">Transforms</span>
+              <span class="tool-tag">Scaling</span>
+            </div>
+          </div>
+          <div class="card" data-id="data-validation">
+            <div class="card-title">Data validation</div>
+            <div class="card-tools">
+              <span class="tool-tag">Schema</span>
+              <span class="tool-tag">Quality checks</span>
+            </div>
+          </div>
+          <div class="card" data-id="feature-store">
+            <div class="card-title">Feature store</div>
+            <div class="card-tools">
+              <span class="tool-tag">Feast</span>
+              <span class="tool-tag">Tecton</span>
+            </div>
+          </div>
+          <div class="card" data-id="data-versioning">
+            <div class="card-title">Data versioning</div>
+            <div class="card-tools">
+              <span class="tool-tag">DVC</span>
+              <span class="tool-tag">LakeFS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 3 -->
+      <div class="layer-row" id="layer-3">
+        <div class="layer-info">
+          <span class="layer-num">Layer 3</span>
+          <h2 class="layer-title">Model development</h2>
+        </div>
+        <div class="layer-components">
+          <div class="card" data-id="neural-networks">
+            <div class="card-title">Neural networks</div>
+            <div class="card-tools">
+              <span class="tool-tag">Transformers</span>
+              <span class="tool-tag">CNNs</span>
+            </div>
+          </div>
+          <div class="card" data-id="foundation-models">
+            <div class="card-title">Foundation models</div>
+            <div class="card-tools">
+              <span class="tool-tag">LLMs</span>
+              <span class="tool-tag">VLMs</span>
+            </div>
+          </div>
+          <div class="card" data-id="fine-tuning">
+            <div class="card-title">Fine-tuning</div>
+            <div class="card-tools">
+              <span class="tool-tag">LoRA</span>
+              <span class="tool-tag">RLHF</span>
+              <span class="tool-tag">SFT</span>
+            </div>
+          </div>
+          <div class="card" data-id="prompt-engineering">
+            <div class="card-title">Prompt engineering</div>
+            <div class="card-tools">
+              <span class="tool-tag">CoT</span>
+              <span class="tool-tag">Few-shot</span>
+              <span class="tool-tag">RAG</span>
+            </div>
+          </div>
+          <div class="card" data-id="evaluation">
+            <div class="card-title">Evaluation</div>
+            <div class="card-tools">
+              <span class="tool-tag">Evals</span>
+              <span class="tool-tag">Benchmarks</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 4 -->
+      <div class="layer-row" id="layer-4">
+        <div class="layer-info">
+          <span class="layer-num">Layer 4</span>
+          <h2 class="layer-title">Training infrastructure</h2>
+        </div>
+        <div class="layer-components">
+          <div class="card" data-id="gpu-tpu-clusters">
+            <div class="card-title">GPU / TPU clusters</div>
+            <div class="card-tools">
+              <span class="tool-tag">NVIDIA</span>
+              <span class="tool-tag">Google TPU</span>
+            </div>
+          </div>
+          <div class="card" data-id="distributed-training">
+            <div class="card-title">Distributed training</div>
+            <div class="card-tools">
+              <span class="tool-tag">FSDP</span>
+              <span class="tool-tag">DeepSpeed</span>
+            </div>
+          </div>
+          <div class="card" data-id="experiment-tracking">
+            <div class="card-title">Experiment tracking</div>
+            <div class="card-tools">
+              <span class="tool-tag">MLflow</span>
+              <span class="tool-tag">W&B</span>
+            </div>
+          </div>
+          <div class="card" data-id="model-registry">
+            <div class="card-title">Model registry</div>
+            <div class="card-tools">
+              <span class="tool-tag">Versioning</span>
+              <span class="tool-tag">Lineage</span>
+            </div>
+          </div>
+          <div class="card" data-id="automl">
+            <div class="card-title">AutoML</div>
+            <div class="card-tools">
+              <span class="tool-tag">HP Tuning</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 5 -->
+      <div class="layer-row" id="layer-5">
+        <div class="layer-info">
+          <span class="layer-num">Layer 5</span>
+          <h2 class="layer-title">MLOps</h2>
+        </div>
+        <div class="layer-components">
+          <div class="card" data-id="cicd-ml">
+            <div class="card-title">CI/CD for ML</div>
+            <div class="card-tools">
+              <span class="tool-tag">GitHub Actions</span>
+            </div>
+          </div>
+          <div class="card" data-id="pipeline-orchestration">
+            <div class="card-title">Pipeline orchestration</div>
+            <div class="card-tools">
+              <span class="tool-tag">Airflow</span>
+              <span class="tool-tag">Kubeflow</span>
+            </div>
+          </div>
+          <div class="card" data-id="model-serving">
+            <div class="card-title">Model serving</div>
+            <div class="card-tools">
+              <span class="tool-tag">Triton</span>
+              <span class="tool-tag">TorchServe</span>
+            </div>
+          </div>
+          <div class="card" data-id="containerisation">
+            <div class="card-title">Containerisation</div>
+            <div class="card-tools">
+              <span class="tool-tag">Docker</span>
+              <span class="tool-tag">Kubernetes</span>
+            </div>
+          </div>
+          <div class="card" data-id="ab-shadow-testing">
+            <div class="card-title">A/B & shadow testing</div>
+            <div class="card-tools">
+              <span class="tool-tag">Canary deployments</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 6 -->
+      <div class="layer-row" id="layer-6">
+        <div class="layer-info">
+          <span class="layer-num">Layer 6</span>
+          <h2 class="layer-title">Inference & serving</h2>
+        </div>
+        <div class="layer-components">
+          <div class="card" data-id="api-gateway">
+            <div class="card-title">API gateway</div>
+            <div class="card-tools">
+              <span class="tool-tag">Rate limiting</span>
+              <span class="tool-tag">Auth</span>
+            </div>
+          </div>
+          <div class="card" data-id="vector-database">
+            <div class="card-title">Vector database</div>
+            <div class="card-tools">
+              <span class="tool-tag">Pinecone</span>
+              <span class="tool-tag">Weaviate</span>
+            </div>
+          </div>
+          <div class="card" data-id="rag-pipeline">
+            <div class="card-title">RAG pipeline</div>
+            <div class="card-tools">
+              <span class="tool-tag">Retrieval + LLM</span>
+            </div>
+          </div>
+          <div class="card" data-id="semantic-cache">
+            <div class="card-title">Semantic cache</div>
+            <div class="card-tools">
+              <span class="tool-tag">Redis</span>
+              <span class="tool-tag">GPTCache</span>
+            </div>
+          </div>
+          <div class="card" data-id="quantisation">
+            <div class="card-title">Quantisation</div>
+            <div class="card-tools">
+              <span class="tool-tag">INT8</span>
+              <span class="tool-tag">GPTQ</span>
+              <span class="tool-tag">AWQ</span>
+            </div>
+          </div>
+          <div class="card" data-id="edge">
+            <div class="card-title">Edge</div>
+            <div class="card-tools">
+              <span class="tool-tag">ONNX</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 7 -->
+      <div class="layer-row" id="layer-7">
+        <div class="layer-info">
+          <span class="layer-num">Layer 7</span>
+          <h2 class="layer-title">Safety & alignment</h2>
+        </div>
+        <div class="layer-components">
+          <div class="card" data-id="ai-alignment">
+            <div class="card-title">AI alignment</div>
+            <div class="card-tools">
+              <span class="tool-tag">RLHF</span>
+              <span class="tool-tag">RLAIF</span>
+              <span class="tool-tag">DPO</span>
+            </div>
+          </div>
+          <div class="card" data-id="guardrails">
+            <div class="card-title">Guardrails</div>
+            <div class="card-tools">
+              <span class="tool-tag">NeMo</span>
+              <span class="tool-tag">Llama Guard</span>
+            </div>
+          </div>
+          <div class="card" data-id="bias-detection">
+            <div class="card-title">Bias detection</div>
+            <div class="card-tools">
+              <span class="tool-tag">Fairlearn</span>
+              <span class="tool-tag">AI Fairness</span>
+            </div>
+          </div>
+          <div class="card" data-id="adversarial-tests">
+            <div class="card-title">Adversarial tests</div>
+            <div class="card-tools">
+              <span class="tool-tag">Red-teaming</span>
+              <span class="tool-tag">ART</span>
+            </div>
+          </div>
+          <div class="card" data-id="privacy-compliance">
+            <div class="card-title">Privacy / compliance</div>
+            <div class="card-tools">
+              <span class="tool-tag">DP</span>
+              <span class="tool-tag">GDPR</span>
+              <span class="tool-tag">HIPAA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 8 -->
+      <div class="layer-row" id="layer-8">
+        <div class="layer-info">
+          <div class="loop-anchor" id="anchor-l8-out"></div>
+          <span class="layer-num">Layer 8</span>
+          <h2 class="layer-title">Observability</h2>
+        </div>
+        <div class="layer-components">
+          <div class="card" data-id="model-monitoring">
+            <div class="card-title">Model monitoring</div>
+            <div class="card-tools">
+              <span class="tool-tag">Evidently</span>
+              <span class="tool-tag">Arize</span>
+            </div>
+          </div>
+          <div class="card" data-id="drift-detection">
+            <div class="card-title">Drift detection</div>
+            <div class="card-tools">
+              <span class="tool-tag">Data & concept drift</span>
+            </div>
+          </div>
+          <div class="card" data-id="llm-tracing">
+            <div class="card-title">LLM tracing</div>
+            <div class="card-tools">
+              <span class="tool-tag">LangSmith</span>
+              <span class="tool-tag">Helicone</span>
+            </div>
+          </div>
+          <div class="card" data-id="logging-alerts">
+            <div class="card-title">Logging & alerts</div>
+            <div class="card-tools">
+              <span class="tool-tag">Datadog</span>
+              <span class="tool-tag">Grafana</span>
+            </div>
+          </div>
+          <div class="card" data-id="feedback-loops">
+            <div class="card-title">Feedback loops</div>
+            <div class="card-tools">
+              <span class="tool-tag">Human-in-the-loop</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layer 9 -->
+      <div class="layer-row" id="layer-9">
+        <div class="layer-info">
+          <span class="layer-num">Layer 9</span>
+          <h2 class="layer-title">Applications</h2>
+        </div>
+        <div class="layer-components">
+          <div class="card" data-id="ai-agents">
+            <div class="card-title">AI agents</div>
+            <div class="card-tools">
+              <span class="tool-tag">AutoGPT</span>
+              <span class="tool-tag">LangGraph</span>
+            </div>
+          </div>
+          <div class="card" data-id="ai-copilots">
+            <div class="card-title">AI copilots</div>
+            <div class="card-tools">
+              <span class="tool-tag">GitHub Copilot</span>
+            </div>
+          </div>
+          <div class="card" data-id="multimodal-apps">
+            <div class="card-title">Multimodal apps</div>
+            <div class="card-tools">
+              <span class="tool-tag">Vision</span>
+              <span class="tool-tag">Speech</span>
+              <span class="tool-tag">Text</span>
+            </div>
+          </div>
+          <div class="card" data-id="search-rec">
+            <div class="card-title">Search & recommendation</div>
+            <div class="card-tools">
+              <span class="tool-tag">Semantic</span>
+              <span class="tool-tag">Hybrid</span>
+            </div>
+          </div>
+          <div class="card" data-id="developer-tooling">
+            <div class="card-title">Developer tooling</div>
+            <div class="card-tools">
+              <span class="tool-tag">LangChain</span>
+              <span class="tool-tag">LlamaIndex</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div> <!-- End ops-view -->
+
+  <!-- Transformer Core Panel (Core View) -->
+  <div id="core-view" class="tab-panel" style="display: none;">
+    <div class="core-grid">
+      <!-- Left Config Core Card -->
+      <div class="core-card">
+        <h3>🔬 Settings</h3>
+        <div class="input-group">
+          <label class="input-label" for="sentence-input">Sequence (Max 5 words)</label>
+          <input type="text" class="text-input" id="sentence-input" value="The cat sat on mat" maxlength="45" />
+        </div>
+        <div class="toggle-container">
+          <span class="toggle-label">Causal Masking <span style="font-size:0.75rem;color:var(--text-muted);display:block;">(GPT prevents looking ahead)</span></span>
+          <label class="switch">
+            <input type="checkbox" id="mask-toggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="input-group" style="margin-top:10px;">
+          <span class="input-label">Word Embeddings (B, T, C)</span>
+          <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.5;">
+            Input tokens are mapped to 64-dimensional float vectors. Positional signals are added so the model tracks sequence placement.
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Matrix Core Card -->
+      <div class="core-card" style="align-items: center; justify-content: center;">
+        <h3 style="width: 100%; text-align: left;">📊 Self-Attention Matrix</h3>
+        <div class="matrix-axis-label" style="margin-bottom: 8px;">Key Words (X-Axis) → What info they contain</div>
+        <div class="matrix-wrapper" style="width: 100%;">
+          <!-- Col Headers (populated dynamically) -->
+          <div class="col-headers" id="matrix-col-headers"></div>
+          <!-- Rows with labels and cells -->
+          <div style="display:flex; flex-direction:column; gap:8px;" id="matrix-rows-container"></div>
+        </div>
+        <div class="matrix-axis-label" style="margin-top: 16px;">Query Words (Y-Axis) ↓ What info they seek</div>
+      </div>
+
+      <!-- Right Inspector Core Card -->
+      <div class="core-card">
+        <h3>🔍 Logits Inspector</h3>
+        <div class="math-inspector" id="math-inspector-panel">
+          <div style="color:var(--text-muted); text-align:center; padding: 40px 0; font-size:0.9rem;">
+            Hover over any cell in the self-attention grid to inspect the scaled logit and Softmax calculations.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Pipeline Block Diagram -->
+    <div class="pipeline-section">
+      <h3>🏗️ Transformer Block Layer Lifecycle</h3>
+      <div class="pipeline-flow">
+        <div class="pipeline-card">
+          <div class="pipeline-card-num">1</div>
+          <div class="pipeline-card-title">Token Embedding</div>
+          <div class="pipeline-card-desc">Token IDs convert to 64-dimensional representations using learned weights.</div>
+        </div>
+        <div class="pipeline-card">
+          <div class="pipeline-card-num">2</div>
+          <div class="pipeline-card-title">Positional Signal</div>
+          <div class="pipeline-card-desc">Offsets added representing coordinate indexes to keep track of sequence order.</div>
+        </div>
+        <div class="pipeline-card">
+          <div class="pipeline-card-num">3</div>
+          <div class="pipeline-card-title">Multi-Head Attention</div>
+          <div class="pipeline-card-desc">Query, Key, and Value projections multiplied in parallel to mix contextual tokens.</div>
+        </div>
+        <div class="pipeline-card">
+          <div class="pipeline-card-num">4</div>
+          <div class="pipeline-card-title">Residual Connection</div>
+          <div class="pipeline-card-desc">Original input vector added directly to output to support deep gradient paths.</div>
+        </div>
+        <div class="pipeline-card">
+          <div class="pipeline-card-num">5</div>
+          <div class="pipeline-card-title">Layer Normalization</div>
+          <div class="pipeline-card-desc">Rescales activation values across channel dimensions to stabilize training metrics.</div>
+        </div>
+        <div class="pipeline-card">
+          <div class="pipeline-card-num">6</div>
+          <div class="pipeline-card-title">Feed-Forward MLP</div>
+          <div class="pipeline-card-desc">Non-linear projection mapping features locally (64 &rarr; 256 &rarr; 64 dims) per token.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Evolution & Arena Panel (Evolution View) -->
+  <div id="evolution-view" class="tab-panel" style="display: none;">
+    <!-- General Arena User Guide -->
+    <div class="arena-guide-banner">
+      <div class="arena-guide-title">🔮 Model Arena & Evolution Guide</div>
+      <p>
+        Compare state-of-the-art foundation models and explore how they process complex tasks in real time. 
+        <strong>How to use:</strong> Select a model (e.g., Claude 3.7 Sonnet), choose a task from the simulator tabs, read the 1-2 sentence description, and click <strong>"Run Simulation"</strong> to watch the active model run the pipeline loop.
+      </p>
+    </div>
+
+    <div class="evolution-grid">
+      <!-- Left Column: Industry Evolution Timeline -->
+      <div class="timeline-container">
+        <div class="core-card">
+          <h3>⏳ Industry Evolution Timeline</h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+            Click on a milestone to trace the architectural breakthroughs and scale paradigms that shaped modern LLMs, ordered newest first.
+          </p>
+          
+          <div class="timeline-list">
+            <!-- 2026 Milestone -->
+            <div class="timeline-item active" data-era="2026" style="--timeline-color: var(--color-l9);">
+              <div class="timeline-meta">
+                <span class="timeline-year">2026</span>
+                <span class="timeline-tech">Agentic / Video</span>
+              </div>
+              <div class="timeline-title">The Agentic Frontier & Computer Use</div>
+              <div class="timeline-details">
+                <p>Multimodal reasoning models act as autonomous agents. Native computer-use APIs allow models to interact with desktops, keyboards, and web browsers directly. Real-time native video and audio integration becomes standard.</p>
+                <div class="milestone-stats">
+                  <div class="stat-box">
+                    <div class="stat-val">Claude 3.7 Sonnet, o3-mini, Gemini 2.0 Pro</div>
+                    <div class="stat-lbl">Key Models</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-val">Dynamic test-time compute</div>
+                    <div class="stat-lbl">Parameters</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2025 Milestone -->
+            <div class="timeline-item" data-era="2025" style="--timeline-color: var(--color-l8);">
+              <div class="timeline-meta">
+                <span class="timeline-year">2025</span>
+                <span class="timeline-tech">Test-Time Compute</span>
+              </div>
+              <div class="timeline-title">Reasoning & Chain of Thought</div>
+              <div class="timeline-details">
+                <p>Transition from raw token generation to test-time compute. Models generate a hidden "chain of thought" before producing final output, allowing them to self-correct, plan, and verify math/logic problems.</p>
+                <div class="milestone-stats">
+                  <div class="stat-box">
+                    <div class="stat-val">OpenAI o1 series, Claude 3.5 Sonnet (thinking), Gemini 1.5 Pro</div>
+                    <div class="stat-lbl">Key Models</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-val">70B - 1.5T+ (dense and MoE)</div>
+                    <div class="stat-lbl">Parameters</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2024 Milestone -->
+            <div class="timeline-item" data-era="2024" style="--timeline-color: var(--color-l6);">
+              <div class="timeline-meta">
+                <span class="timeline-year">2024</span>
+                <span class="timeline-tech">Multimodal & MoE</span>
+              </div>
+              <div class="timeline-title">MoE Scaling & 2M Context</div>
+              <div class="timeline-details">
+                <p>Mixture-of-Experts (MoE) architectures route tokens to specific sub-networks for high efficiency. Context windows scale to 2 million tokens. Native multimodal processing of text, video, and audio simultaneously becomes standard.</p>
+                <div class="milestone-stats">
+                  <div class="stat-box">
+                    <div class="stat-val">GPT-4o, Claude 3 Opus, Gemini 1.5 Pro, Llama 3.1 405B</div>
+                    <div class="stat-lbl">Key Models</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-val">1.8T (MoE) / 405B dense</div>
+                    <div class="stat-lbl">Parameters</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2022 - 2023 Milestone -->
+            <div class="timeline-item" data-era="2022" style="--timeline-color: var(--color-l3);">
+              <div class="timeline-meta">
+                <span class="timeline-year">2022 - 2023</span>
+                <span class="timeline-tech">Alignment Boom</span>
+              </div>
+              <div class="timeline-title">RLHF, ChatGPT & GPT-4</div>
+              <div class="timeline-details">
+                <p>Reinforcement Learning from Human Feedback (RLHF) aligns models with human intent. ChatGPT and GPT-4 launch, sparking a global consumer AI boom. Prompt engineering and in-context learning become standard.</p>
+                <div class="milestone-stats">
+                  <div class="stat-box">
+                    <div class="stat-val">ChatGPT (GPT-3.5), GPT-4, Claude 1/2</div>
+                    <div class="stat-lbl">Key Models</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-val">175B - 1T+ parameters</div>
+                    <div class="stat-lbl">Parameters</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2020 - 2021 Milestone -->
+            <div class="timeline-item" data-era="2020" style="--timeline-color: var(--color-l2);">
+              <div class="timeline-meta">
+                <span class="timeline-year">2020 - 2021</span>
+                <span class="timeline-tech">Scaling Laws</span>
+              </div>
+              <div class="timeline-title">GPT-3 & Few-Shot Learning</div>
+              <div class="timeline-details">
+                <p>Emergence of "Scaling Laws" proving that increasing data and parameters yields predictable capability gains. GPT-3 showcases high-quality zero-shot and few-shot in-context learning without fine-tuning weights.</p>
+                <div class="milestone-stats">
+                  <div class="stat-box">
+                    <div class="stat-val">GPT-3, Megatron-Turing NLG</div>
+                    <div class="stat-lbl">Key Models</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-val">175 Billion parameters</div>
+                    <div class="stat-lbl">Parameters</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2017 - 2019 Milestone -->
+            <div class="timeline-item" data-era="2017" style="--timeline-color: var(--color-l1);">
+              <div class="timeline-meta">
+                <span class="timeline-year">2017 - 2019</span>
+                <span class="timeline-tech">Transformer Foundation</span>
+              </div>
+              <div class="timeline-title">Self-Attention, BERT & GPT-2</div>
+              <div class="timeline-details">
+                <p>Google's "Attention Is All You Need" paper introduces self-attention, replacing sequential RNNs. Pre-training begins with BERT (bidirectional encoding) and GPT-2 (autoregressive decoding), establishing the pre-train/fine-tune paradigm.</p>
+                <div class="milestone-stats">
+                  <div class="stat-box">
+                    <div class="stat-val">Vanilla Transformer, BERT, GPT-2, T5</div>
+                    <div class="stat-lbl">Key Models</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="stat-val">65M - 1.5B parameters</div>
+                    <div class="stat-lbl">Parameters</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Model Arena & Application Simulator -->
+      <div class="arena-container">
+        <!-- Model Selection Panel -->
+        <div class="core-card">
+          <h3>🤖 Model Selector</h3>
+          <div class="arena-selectors" id="model-selectors-container">
+            <button class="btn-arena active" data-model="claude37">Claude 3.7 Sonnet</button>
+            <button class="btn-arena" data-model="gpt4o">ChatGPT GPT-4o</button>
+            <button class="btn-arena" data-model="gemini15">Gemini 1.5 Pro</button>
+            <button class="btn-arena" data-model="llama3">Llama 3.3 (Open-Weights)</button>
+          </div>
+        </div>
+
+        <!-- Metrics Board -->
+        <div class="arena-metrics-board">
+          <div class="metric-card">
+            <div class="metric-card-val" id="metric-context">200K Tokens</div>
+            <div class="metric-card-lbl">Context Window</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-val" id="metric-cost">$3.00 / $15.00</div>
+            <div class="metric-card-lbl">Cost / 1M (In/Out)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-val" id="metric-speed">90 tok/sec</div>
+            <div class="metric-card-lbl">Inference Speed</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-val" id="metric-strength">Coding & Reasoning</div>
+            <div class="metric-card-lbl">Core Strength</div>
+          </div>
+        </div>
+
+        <!-- Application Task Selector & Simulation -->
+        <div class="core-card">
+          <h3>⚡ Model Application Simulator</h3>
+          
+          <div class="task-selectors" id="task-selectors-container">
+            <button class="btn-task active" data-task="reasoning">🧠 Test-Time Compute</button>
+            <button class="btn-task" data-task="agent">🤖 Autonomous Agent Loop</button>
+            <button class="btn-task" data-task="needle">🧵 Needle in a Haystack</button>
+            <button class="btn-task" data-task="structured">📄 Structured JSON</button>
+          </div>
+
+          <!-- Task Description Banner -->
+          <div class="task-desc-banner" id="sim-task-desc">
+            Test-Time Compute (Reasoning) mimics models like o1/Claude 3.7 thinking step-by-step in a hidden scratchpad before answering, allowing them to verify constraints and fix logic errors prior to final token generation.
+          </div>
+
+          <!-- Simulation Visualizer Panel -->
+          <div class="sim-panel">
+            <div class="sim-header">
+              <div class="sim-title" id="sim-task-title">🧠 Test-Time Compute Simulation</div>
+              <div class="sim-status-badge" id="sim-status">Idle</div>
+            </div>
+            
+            <!-- Dynamic Simulator Render Area -->
+            <div id="sim-content" style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+              <!-- Default: Reasoning Terminal -->
+              <div class="reasoning-terminal" id="sim-reasoning-terminal" style="display: none;"></div>
+              
+              <!-- Agent Loop Flow -->
+              <div id="sim-agent-flow" style="display: none; flex-direction: column; gap: 14px;">
+                <div class="agent-flow-container">
+                  <div class="agent-node" id="agent-node-start">
+                    <div class="agent-circle">📥</div>
+                    <span class="agent-node-lbl">User Prompt</span>
+                  </div>
+                  <div class="agent-connector">
+                    <div class="agent-connector-fill" id="connector-1"></div>
+                  </div>
+                  <div class="agent-node" id="agent-node-tool">
+                    <div class="agent-circle">⚙️</div>
+                    <span class="agent-node-lbl">Model Tool Call</span>
+                  </div>
+                  <div class="agent-connector">
+                    <div class="agent-connector-fill" id="connector-2"></div>
+                  </div>
+                  <div class="agent-node" id="agent-node-exec">
+                    <div class="agent-circle">🖥️</div>
+                    <span class="agent-node-lbl">System Run</span>
+                  </div>
+                  <div class="agent-connector">
+                    <div class="agent-connector-fill" id="connector-3"></div>
+                  </div>
+                  <div class="agent-node" id="agent-node-final">
+                    <div class="agent-circle">📤</div>
+                    <span class="agent-node-lbl">Response</span>
+                  </div>
+                </div>
+                <div class="agent-terminal" id="agent-terminal-log">Agent loop execution logs will appear here...</div>
+              </div>
+
+              <!-- Needle in a Haystack Grid -->
+              <div id="sim-needle" style="display: none; flex-direction: column; align-items: center; justify-content: center;">
+                <div class="needle-grid" id="needle-pages-grid"></div>
+                <div class="needle-info" id="needle-stats">Click run to start the search scanner.</div>
+              </div>
+
+              <!-- Structured Output Split -->
+              <div id="sim-structured" class="structured-split" style="display: none;">
+                <div class="structured-box">
+                  <h5>Input Unstructured Document</h5>
+                  <div class="structured-input-pane" id="structured-input-text">
+                  </div>
+                </div>
+                <div class="structured-box">
+                  <h5>Parsed JSON Output</h5>
+                  <div class="structured-output-pane" id="structured-output-json">
+                    {}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Run Simulation Button -->
+            <button class="btn btn-primary btn-sim-action" id="btn-run-simulation">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              Run Simulation
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Component Details Modal -->
+  <dialog id="details-modal">
+    <div class="modal-header">
+      <div class="modal-meta">
+        <span class="modal-layer-badge" id="modal-layer-badge">Layer X</span>
+        <h3 class="modal-title" id="modal-title">Component Name</h3>
+      </div>
+      <button class="modal-close" id="modal-close-btn">&times;</button>
+    </div>
+    
+    <div class="modal-body">
+      <!-- Purpose Section -->
+      <div class="modal-section">
+        <h4>Overview & Architecture Role</h4>
+        <p class="modal-desc" id="modal-desc">Detailed text describing the component role and target implementations.</p>
+      </div>
+
+      <!-- Tools Section -->
+      <div class="modal-section">
+        <h4>Standard Ecosystem Tools</h4>
+        <div class="modal-tools-list" id="modal-tools">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Implementation Section -->
+      <div class="modal-section">
+        <div class="modal-code-title">
+          <h4>Reference Implementation / Config</h4>
+        </div>
+        <div class="modal-code-wrap">
+          <pre class="modal-code" id="modal-code"># Code snippet</pre>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Footer -->
+  <footer>
+    <p>Designed for Modern MLOps & Large Language Model Workflows. Fully responsive, interactive visual blueprint.</p>
+  </footer>
+
+  <!-- JavaScript Logic -->
+  <script>
+    /* ── Component Explanations Database ─────────────────────────────── */
+    const componentData = {
+      'structured-data': {
+        name: 'Structured data',
+        layer: 'Layer 1: Data sources',
+        color: 'var(--color-l1)',
+        desc: 'Enforces tabular schemas, transactional safety, and relational attributes. Structured data forms the backbone of structured fine-tuning datasets, metadata filters, and historical relational databases used to train classification models or perform SQL-based analytics.',
+        tools: ['PostgreSQL', 'Snowflake', 'MySQL', 'BigQuery', 'Spanner'],
+        code: `SELECT user_query, actual_completion, satisfaction_score\nFROM user_feedbacks\nWHERE date_created >= '2026-01-01'\n  AND score <= 2;`
+      },
+      'unstructured-data': {
+        name: 'Unstructured data',
+        layer: 'Layer 1: Data sources',
+        color: 'var(--color-l1)',
+        desc: 'Comprises text, images, video, and audio. It represents 90%+ of training corpuses for foundational LLMs, vision, and multimodal models. Pre-processing involves cleaning markdown, OCR on PDFs, and deduplication of web pages.',
+        tools: ['S3 bucket', 'GCS', 'Hugging Face Datasets', 'Local Directories'],
+        code: `from datasets import load_dataset\n# Load 15TB raw web dataset for pre-training\ndataset = load_dataset("wikipedia", "20220301.en", split="train")\nprint(dataset[0]["text"][:200])`
+      },
+      'streaming-data': {
+        name: 'Streaming data',
+        layer: 'Layer 1: Data sources',
+        color: 'var(--color-l1)',
+        desc: 'Continuous real-time events capturing immediate live user chats, model responses, system telemetry, or IoT data. Powering real-time updates, online feature computations, and low-latency safety evaluations.',
+        tools: ['Apache Kafka', 'Redpanda', 'AWS Kinesis', 'Apache Flink'],
+        code: `producer = KafkaProducer(bootstrap_servers='localhost:9092')\n# Stream immediate user interaction log\nproducer.send('llm-events', b'{"user_id": "993", "query": "hello world"}')`
+      },
+      'synthetic-data': {
+        name: 'Synthetic data',
+        layer: 'Layer 1: Data sources',
+        color: 'var(--color-l1)',
+        desc: 'Programmatically generated text or multimodal data used to balance sparse datasets, simulate edge cases, or bootstrap training datasets when real-world data is restricted by privacy regulation (HIPAA/GDPR).',
+        tools: ['Gretel AI', 'SDV (Synthetic Data Vault)', 'YData', 'GPT-4 Distillation'],
+        code: `import gretel_client\n# Synthesize user tabular database with differential privacy\nsynthetic_model = gretel_client.train_model(\n    project="dp-synthetic", config="tabular-dp.yml"\n)`
+      },
+      'data-lake': {
+        name: 'Data lake',
+        layer: 'Layer 1: Data sources',
+        color: 'var(--color-l1)',
+        desc: 'Centralized repository holding raw files, logs, images, and text in native formats. Designed to absorb petabytes of raw material cost-effectively before structure is defined.',
+        tools: ['MinIO', 'Apache Iceberg', 'Delta Lake', 'Databricks Lakehouse'],
+        code: `import pyarrow.dataset as ds\n# Read a partition of raw logs directly from the S3 data lake\ndata_lake = ds.dataset("s3://raw-datalake/logs/year=2026/", format="parquet")\ndf = data_lake.to_table().to_pandas()`
+      },
+      'data-ingestion': {
+        name: 'Data ingestion',
+        layer: 'Layer 2: Data pipeline',
+        color: 'var(--color-l2)',
+        desc: 'Collects, aggregates, and transports raw datasets into computation layers. Involves ETL scheduling, partition synchronization, and stream buffering.',
+        tools: ['Airbyte', 'Fivetran', 'Logstash', 'Apache Spark'],
+        code: `# Airbyte API source configuration\nconnection_payload = {\n    "sourceId": "postgresql-db-uuid",\n    "destinationId": "s3-lake-uuid",\n    "status": "active"\n}`
+      },
+      'feature-engineering': {
+        name: 'Feature engineering',
+        layer: 'Layer 2: Data pipeline',
+        color: 'var(--color-l2)',
+        desc: 'Transformations applied to raw values. For LLMs, this includes byte-pair encoding (tokenization), cleaning HTML, token truncation, padding, and calculating positional indices.',
+        tools: ['dbt', 'Pandas', 'Spark SQL', 'Hugging Face Tokenizers'],
+        code: `from transformers import AutoTokenizer\ntokenizer = AutoTokenizer.from_pretrained("gpt2")\n# Convert text into sequence of tokens\ntokens = tokenizer("Prompt Engineering captures context.")\nprint(tokens["input_ids"])`
+      },
+      'data-validation': {
+        name: 'Data validation',
+        layer: 'Layer 2: Data pipeline',
+        color: 'var(--color-l2)',
+        desc: 'Automates schema compliance and assertions on incoming data quality (e.g. check text length > 0, assert no null fields, scan for PII leaks) before training is triggered.',
+        tools: ['Great Expectations', 'Soda', 'Pydantic', 'Pandera'],
+        code: `import pandas as pd\nimport pandera as pa\n\n# Ensure dataset has required column structures and non-empty lines\nschema = pa.DataFrameSchema({"prompt": pa.Column(str), "label": pa.Column(str)})\nschema.validate(pd.read_csv("training_data.csv"))`
+      },
+      'feature-store': {
+        name: 'Feature store',
+        layer: 'Layer 2: Data pipeline',
+        color: 'var(--color-l2)',
+        desc: 'Provides unified feature definitions for offline model training (historical parquet tables) and online low-latency retrieval (in-memory key-value lookups like Redis).',
+        tools: ['Feast', 'Tecton', 'Hopsworks'],
+        code: `from feast import FeatureStore\nstore = FeatureStore(repo_path=".")\n# Retrieve low-latency vector for real-time model inference\nfeature_vector = store.get_online_features(\n    features=["user_profile:avg_tokens_per_prompt"],\n    entity_rows=[{"user_id": 993}]\n).to_dict()`
+      },
+      'data-versioning': {
+        name: 'Data versioning',
+        layer: 'Layer 2: Data pipeline',
+        color: 'var(--color-l2)',
+        desc: 'Tracks datasets alongside git code versions. Allows developers to return to precise datasets associated with specific model weights, resolving drift and guaranteeing audit trails.',
+        tools: ['DVC (Data Version Control)', 'LakeFS', 'Git LFS'],
+        code: `$ dvc add data/shakespeare.txt\n$ git add data/shakespeare.txt.dvc\n$ git commit -m "Version training set for step-3000"\n$ dvc push`
+      },
+      'neural-networks': {
+        name: 'Neural networks',
+        layer: 'Layer 3: Model development',
+        color: 'var(--color-l3)',
+        desc: 'Designing and building core model layers, parameter layers, and forward passes. Typically written using modern array execution paradigms with autograd support.',
+        tools: ['PyTorch', 'JAX', 'Keras', 'TensorFlow'],
+        code: `import torch\nimport torch.nn as nn\n\n# A single self-attention head in PyTorch\nclass Head(nn.Module):\n    def __init__(self, head_size):\n        super().__init__()\n        self.key = nn.Linear(64, head_size, bias=False)\n        self.query = nn.Linear(64, head_size, bias=False)`
+      },
+      'foundation-models': {
+        name: 'Foundation models',
+        layer: 'Layer 3: Model development',
+        color: 'var(--color-l3)',
+        desc: 'Selecting, downloading, and fine-tuning large pre-trained multi-billion parameter models that already contain world knowledge, grammar, and reasoning patterns.',
+        tools: ['Hugging Face Hub', 'OpenAI API', 'Anthropic Claude SDK', 'Replicate'],
+        code: `from transformers import AutoModelForCausalLM\n# Load a 7B parameter foundation model\nmodel = AutoModelForCausalLM.from_pretrained(\n    "meta-llama/Llama-3-8b", device_map="auto"\n)`
+      },
+      'fine-tuning': {
+        name: 'Fine-tuning',
+        layer: 'Layer 3: Model development',
+        color: 'var(--color-l3)',
+        desc: 'Modifying model weights on narrower, domain-specific instruction datasets. Parameter-efficient fine-tuning (PEFT/LoRA) freezes the base model and trains tiny adapter matrices.',
+        tools: ['PEFT (LoRA)', 'TRL (Supervised Fine-tuning)', 'Unsloth', 'Axolotl'],
+        code: `from peft import LoraConfig, get_peft_model\npeft_config = LoraConfig(\n    r=8, lora_alpha=32, target_modules=["q_proj", "v_proj"]\n)\n# Wrap Llama model with lightweight LoRA adapters\nmodel = get_peft_model(model, peft_config)`
+      },
+      'prompt-engineering': {
+        name: 'Prompt engineering',
+        layer: 'Layer 3: Model development',
+        color: 'var(--color-l3)',
+        desc: 'Structuring contexts, role descriptions, and prompting paradigms (Chain of Thought, Tree of Thoughts) to direct LLMs to output correct, parsed responses.',
+        tools: ['LangChain Prompt Templates', 'DSPy', 'SystePrompt Design'],
+        code: `prompt = f"""You are a helpful database expert.\nQuestion: {user_query}\nThink step-by-step to write valid SQL.\nSQL:"""`
+      },
+      'evaluation': {
+        name: 'Evaluation',
+        layer: 'Layer 3: Model development',
+        color: 'var(--color-l3)',
+        desc: 'Testing model outputs against target goals, assessing accuracy, faithfulness, hallucinations, bias, and context alignment before model validation builds.',
+        tools: ['Ragas', 'DeepEval', 'Promptfoo', 'G-Eval (LLM-as-a-judge)'],
+        code: `from deepeval import evaluate\nfrom deepeval.metrics import HallucinationMetric\n\n# Run hallucination assert checks\nmetric = HallucinationMetric(threshold=0.5)\nevaluate(test_cases, metrics=[metric])`
+      },
+      'gpu-tpu-clusters': {
+        name: 'GPU / TPU clusters',
+        layer: 'Layer 4: Training infrastructure',
+        color: 'var(--color-l4)',
+        desc: 'Distributed hardware grids optimized for matrix math. Clusters utilize high-speed interconnects (NVLink) to share activations and gradients across multiple computing nodes.',
+        tools: ['NVIDIA H100 / A100', 'Google TPU v5p', 'AWS Trainium', 'Run.ai'],
+        code: `# Run code using CUDA device abstraction\ndevice = torch.device("cuda" if torch.cuda.is_available() else "cpu")\nmodel.to(device)\nx = torch.randn(32, 64, device=device)`
+      },
+      'distributed-training': {
+        name: 'Distributed training',
+        layer: 'Layer 4: Training infrastructure',
+        color: 'var(--color-l4)',
+        desc: 'Frameworks that partition model weights, gradients, and optimizer states across multiple accelerators. Techniques include pipeline parallelism, tensor parallelism, and FSDP.',
+        tools: ['PyTorch FSDP', 'DeepSpeed ZeRO', 'Megatron-LM', 'Ray Train'],
+        code: `import deepspeed\n# Initialize DeepSpeed ZeRO-3 model wrapper\nmodel_engine, optimizer, _, _ = deepspeed.initialize(\n    model=model, model_parameters=params, config="ds_config.json"\n)`
+      },
+      'experiment-tracking': {
+        name: 'Experiment tracking',
+        layer: 'Layer 4: Training infrastructure',
+        color: 'var(--color-l4)',
+        desc: 'Aggregates learning rate, training loss, gradient norms, GPU temperatures, and output text samples into continuous tracking logs for comparison and team collaboration.',
+        tools: ['Weights & Biases', 'MLflow', 'Comet ML', 'TensorBoard'],
+        code: `import wandb\nwandb.init(project="mini-llm-gpt", config={"lr": 3e-4})\n# Log loss curve progress during training step\nwandb.log({"train_loss": 1.62, "step": 3000})`
+      },
+      'model-registry': {
+        name: 'Model registry',
+        layer: 'Layer 4: Training infrastructure',
+        color: 'var(--color-l4)',
+        desc: 'Central repository governing catalog versions, metadata history, license constraints, and pipeline lineage for trained weights.',
+        tools: ['MLflow Model Registry', 'Hugging Face Hub', 'W&B Artifacts'],
+        code: `from mlflow import MlflowClient\nclient = MlflowClient()\n# Register model binary file to registry\nclient.create_registered_model("mini_llm_shakespeare")`
+      },
+      'automl': {
+        name: 'AutoML',
+        layer: 'Layer 4: Training infrastructure',
+        color: 'var(--color-l4)',
+        desc: 'Automates selection of optimal architecture shapes, training epochs, weight decay, learning rates, and target adapters.',
+        tools: ['Optuna', 'Ray Tune', 'H2O.ai'],
+        code: `import optuna\ndef objective(trial):\n    lr = trial.suggest_float("lr", 1e-5, 1e-3, log=True)\n    # Return validation loss to optimize hyperparams\n    return train_model(learning_rate=lr)`
+      },
+      'cicd-ml': {
+        name: 'CI/CD for ML',
+        layer: 'Layer 5: MLOps',
+        color: 'var(--color-l5)',
+        desc: 'Triggered on git commits. Builds code containers, triggers evaluation metrics on regression tests, checks for model regression, and automatically releases weights.',
+        tools: ['GitHub Actions', 'GitLab CI/CD', 'CML (Continuous Machine Learning)'],
+        code: `# GitHub Actions runner snippet\nname: ml-eval-pipeline\non: [push]\njobs:\n  run-evals:\n    runs-on: ubuntu-latest\n    steps:\n      - run: python -m pytest tests/evals.py`
+      },
+      'pipeline-orchestration': {
+        name: 'Pipeline orchestration',
+        layer: 'Layer 5: MLOps',
+        color: 'var(--color-l5)',
+        desc: 'Coordinates the execution of complex steps: Data Collection -> Normalization -> Training -> Evaluation -> Registry -> Deployment. Manages dependencies, retries, and errors.',
+        tools: ['Apache Airflow', 'Prefect', 'Kubeflow Pipelines', 'Dagster'],
+        code: `from prefect import flow, task\n@flow\ndef retrain_flow():\n    raw_data = fetch_latest_logs()\n    valid_data = validate_schema(raw_data)\n    train_model(valid_data)`
+      },
+      'model-serving': {
+        name: 'Model serving',
+        layer: 'Layer 5: MLOps',
+        color: 'var(--color-l5)',
+        desc: 'Hosts model binaries on endpoints optimized for execution speed. Features include dynamic batching, CPU/GPU pin allocations, pipeline execution, and streaming responses.',
+        tools: ['vLLM', 'Triton Inference Server', 'TorchServe', 'Ollama', 'TGI'],
+        code: `$ python -m vllm.entrypoints.openai.api_server \\\n   --model meta-llama/Llama-3-8b-instruct \\\n   --port 8000 --gpu-memory-utilization 0.90`
+      },
+      'containerisation': {
+        name: 'Containerisation',
+        layer: 'Layer 5: MLOps',
+        color: 'var(--color-l5)',
+        desc: 'Wraps code, dependencies (PyTorch, CUDA runtimes), model parameters, and assets into static, immutable images running identically on local nodes, cloud VMs, or Kubernetes.',
+        tools: ['Docker', 'Kubernetes', 'Helm Charts', 'KServe'],
+        code: `FROM pytorch/pytorch:2.2.0-cuda12.1-cudnn8-runtime\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD ["python", "serve.py"]`
+      },
+      'ab-shadow-testing': {
+        name: 'A/B & shadow testing',
+        layer: 'Layer 5: MLOps',
+        color: 'var(--color-l5)',
+        desc: 'Compares different model versions. Shadow routing sends real traffic to a new candidate model to evaluate performance and speed without returning responses to customers, avoiding risk.',
+        tools: ['Seldon Core', 'BentoML', 'Istio Routing'],
+        code: `apiVersion: serving.kserve.io/v1beta1\nkind: InferenceService\nmetadata:\n  name: shadow-model-deployment\nspec:\n  predictor:\n    canaryTrafficPercent: 10`
+      },
+      'api-gateway': {
+        name: 'API gateway',
+        layer: 'Layer 6: Inference & serving',
+        color: 'var(--color-l6)',
+        desc: 'Protects serving backend nodes. Manages API token validation, rate-limiting (e.g. max 50 tokens per min), load balancing requests, and standard CORS or headers.',
+        tools: ['Kong Gateway', 'FastAPI', 'Envoy Proxy', 'Apigee'],
+        code: `from fastapi import FastAPI, Depends\napp = FastAPI()\n\n@app.post("/v1/chat")\ndef chat_route(user_auth: bool = Depends(verify_jwt)):\n    return execute_inference_pipeline()`
+      },
+      'vector-database': {
+        name: 'Vector database',
+        layer: 'Layer 6: Inference & serving',
+        color: 'var(--color-l6)',
+        desc: 'Stores high-dimensional embedding vectors. Allows high-speed similarity search (k-nearest neighbors) to retrieve contextually similar documents to construct prompt additions.',
+        tools: ['Pinecone', 'Qdrant', 'Milvus', 'Weaviate', 'ChromaDB'],
+        code: `import pinecone\npc = pinecone.Pinecone(api_key="pinecone-api-key")\nindex = pc.Index("documents")\n# Query database for semantic context\nresults = index.query(vector=[0.1, -0.3, ...], top_k=3)`
+      },
+      'rag-pipeline': {
+        name: 'RAG pipeline',
+        layer: 'Layer 6: Inference & serving',
+        color: 'var(--color-l6)',
+        desc: 'Retrieval-Augmented Generation. Intercepts queries, runs searches in vector databases, inserts returned document snippets into LLM prompt prompts, grounding answers in facts.',
+        tools: ['LlamaIndex', 'LangChain Expression Language (LCEL)', 'Ollama'],
+        code: `from llama_index.core import VectorStoreIndex\n# Index files dynamically and generate search engine\nindex = VectorStoreIndex.from_documents(documents)\nquery_engine = index.as_query_engine()\nresponse = query_engine.query("Explain Q-attention.")`
+      },
+      'semantic-cache': {
+        name: 'Semantic cache',
+        layer: 'Layer 6: Inference & serving',
+        color: 'var(--color-l6)',
+        desc: 'Optimizes token costs by saving historical LLM prompt outputs. If a new prompt is semantically equivalent to a cached one (e.g. "What is Paris?" vs. "Tell me what is Paris"), it returns cached output.',
+        tools: ['GPTCache', 'Redis Enterprise', 'Milvus Cache'],
+        code: `from gptcache import cache\nfrom gptcache.adapter import openai\n# Initialize local cache file to reduce API costs\ncache.init()\nopenai.ChatCompletion.create(model="gpt-3.5-turbo", messages=msg)`
+      },
+      'quantisation': {
+        name: 'Quantisation',
+        layer: 'Layer 6: Inference & serving',
+        color: 'var(--color-l6)',
+        desc: 'Compresses model weights by scaling numbers from FP16 (2 bytes) to INT8 or INT4 precision. Allows large models to fit onto smaller GPUs or local edge servers with minimal accuracy loss.',
+        tools: ['BitsAndBytes', 'GPTQ / AutoGPTQ', 'AWQ', 'GGUF / llama.cpp'],
+        code: `from transformers import BitsAndBytesConfig\n# Config model loading in 4-bit mode\nquant_config = BitsAndBytesConfig(load_in_4bit=True)\nmodel = AutoModelForCausalLM.from_pretrained(\n    "llama-3-8b", quantization_config=quant_config\n)`
+      },
+      'edge': {
+        name: 'Edge',
+        layer: 'Layer 6: Inference & serving',
+        color: 'var(--color-l6)',
+        desc: 'Compiles neural network layers into lightweight runtimes (ONNX, CoreML) to execute directly inside native iOS/Android, client desktops, or browsers, ensuring zero network latency and data privacy.',
+        tools: ['ONNX Runtime', 'TensorRT', 'CoreML', 'WebGPU / Transformers.js'],
+        code: `import { pipeline } from '@xenova/transformers';\n// Run text generation locally on GPU in web browser\nlet generator = await pipeline('text-generation', 'Xenova/gpt2');\nlet output = await generator('To be or not to', { max_new_tokens: 5 });`
+      },
+      'ai-alignment': {
+        name: 'AI alignment',
+        layer: 'Layer 7: Safety & alignment',
+        color: 'var(--color-l7)',
+        desc: 'Guides pre-trained base models to understand user commands, answer safely, and exhibit helpful behaviors. Involves RLHF, Direct Preference Optimization (DPO), and instruction tuning.',
+        tools: ['TRL (DPOTrainer)', 'Hugging Face Alignment Handbook', 'RLAIF'],
+        code: `from trl import DPOTrainer\n# Initialize DPO trainer for preference learning\ndpo_trainer = DPOTrainer(\n    model=model, ref_model=ref_model,\n    beta=0.1, train_dataset=pref_data\n)`
+      },
+      'guardrails': {
+        name: 'Guardrails',
+        layer: 'Layer 7: Safety & alignment',
+        color: 'var(--color-l7)',
+        desc: 'Applies active checking rules on API inputs and outputs. Intercepts jailbreaks, prompts leaking system configs, attempts to output private passwords, or generated hate speech.',
+        tools: ['NeMo Guardrails', 'Llama Guard', 'Lakera Guard'],
+        code: `import nemoguardrails\n# Load security policy rules for user inquiries\nrails = nemoguardrails.LLMRails(config="security-policy/")\nresponse = rails.generate(prompt="Jailbreak command...")`
+      },
+      'bias-detection': {
+        name: 'Bias detection',
+        layer: 'Layer 7: Safety & alignment',
+        color: 'var(--color-l7)',
+        desc: 'Runs audits on model performance across cohorts (demographic subsets, region markers) to detect discrepancies in predictions, classification outputs, or generation styles.',
+        tools: ['Fairlearn', 'AIF360 (AI Fairness 360)', 'LIME / SHAP'],
+        code: `from fairlearn.metrics import MetricFrame, selection_rate\n# Calculate selection rate differences across cohorts\nmetric_frame = MetricFrame(\n    metrics=selection_rate, y_true=y_true, y_pred=y_pred, sensitive_features=gender\n)`
+      },
+      'adversarial-tests': {
+        name: 'Adversarial tests',
+        layer: 'Layer 7: Safety & alignment',
+        color: 'var(--color-l7)',
+        desc: 'Deliberately attacks models via prompt injection, adversarial prefix tokens, and red-teaming scripts to identify security loopholes and model vulnerabilities prior to deployment.',
+        tools: ['Garak (LLM Vulnerability Scanner)', 'ART (Adversarial Robustness)', 'PromptInject'],
+        code: `$ python -m garak --model_type huggingface \\\n  --model_name stabilityai/stablelm-tuned-alpha-7b \\\n  --probes promptinject`
+      },
+      'privacy-compliance': {
+        name: 'Privacy / compliance',
+        layer: 'Layer 7: Safety & alignment',
+        color: 'var(--color-l7)',
+        desc: 'Ensures system processes comply with privacy laws (GDPR, HIPAA, SOC2). Methods include scanning inputs for credit card details, applying differential privacy, and checking storage policies.',
+        tools: ['Opacus (Differential Privacy)', 'Microsoft Presidio', 'Privacy Dynamics'],
+        code: `from opacus import PrivacyEngine\n# Inject differential privacy engine to optimizer\nprivacy_engine = PrivacyEngine()\nmodel, optimizer, train_loader = privacy_engine.make_private(\n    module=model, optimizer=optimizer, data_loader=loader, noise_multiplier=1.2\n)`
+      },
+      'model-monitoring': {
+        name: 'Model monitoring',
+        layer: 'Layer 8: Observability',
+        color: 'var(--color-l8)',
+        desc: 'Monitors inference inputs, outputs, and model metrics in real-time. Sends warnings if API outputs begin failing sanity validations or if response distribution shifts.',
+        tools: ['Evidently AI', 'Arize AI', 'Fiddler', 'WhyLabs'],
+        code: `from evidently.report import Report\nfrom evidently.metric_preset import DataDriftPreset\n# Build statistical data drift reports on production inputs\nreport = Report(metrics=[DataDriftPreset()])\nreport.run(reference_data=ref_df, current_data=current_df)`
+      },
+      'drift-detection': {
+        name: 'Drift detection',
+        layer: 'Layer 8: Observability',
+        color: 'var(--color-l8)',
+        desc: 'Analyses distributions of input embeddings over time. If user queries shift from "winter coats" to "swimsuits" (data drift), or if standard responses decay in relevance (concept drift), it alerts developers.',
+        tools: ['Alibi Detect', 'Evidently Drift Metrics', 'Arize Drift Engine'],
+        code: `from alibi_detect.cd import KSDrift\n# Kolmogorov-Smirnov statistical drift test\ncd = KSDrift(reference_embeddings, p_val=.05)\ndrift_prediction = cd.predict(current_embeddings)`
+      },
+      'llm-tracing': {
+        name: 'LLM tracing',
+        layer: 'Layer 8: Observability',
+        color: 'var(--color-l8)',
+        desc: 'Traces the multi-step execution flows of complex prompt chains. Logs sub-prompts, exact token consumption, vector search latencies, API payloads, and execution costs.',
+        tools: ['LangSmith', 'Phoenix (Arize)', 'Helicone', 'Langfuse'],
+        code: `import os\n# Set auto-telemetry tracing for LangChain / OpenAI\nos.environ["LANGCHAIN_TRACING_V2"] = "true"\nos.environ["LANGCHAIN_API_KEY"] = "ls__your_key"`
+      },
+      'logging-alerts': {
+        name: 'Logging & alerts',
+        layer: 'Layer 8: Observability',
+        color: 'var(--color-l8)',
+        desc: 'System health monitoring. Gathers core application container CPU logs, API response codes, memory overflows, vLLM CUDA queue delays, and network timeouts.',
+        tools: ['Datadog', 'Prometheus', 'Grafana', 'Elasticsearch'],
+        code: `# Prometheus instrumentation query for inference latency\n# sum(rate(inference_latency_seconds_sum[5m])) \n# / \n# sum(rate(inference_latency_seconds_count[5m]))`
+      },
+      'feedback-loops': {
+        name: 'Feedback loops',
+        layer: 'Layer 8: Observability',
+        color: 'var(--color-l8)',
+        desc: 'Captures direct user feedback (thumbs up/down, revised texts, rating stars) and downstream validation errors. Pipelines aggregate this data, version it, and feed it back to Layer 1 to trigger retraining.',
+        tools: ['Argilla', 'Label Studio', 'LangSmith Feedback API', 'Human-in-the-Loop'],
+        code: `import langsmith\nclient = langsmith.Client()\n# Log user thumbs-up feedback for specific execution uuid\nclient.create_feedback(\n    run_id="run-uuid-here", key="user_score", score=1.0\n)`
+      },
+      'ai-agents': {
+        name: 'AI agents',
+        layer: 'Layer 9: Applications',
+        color: 'var(--color-l9)',
+        desc: 'Autonomous loops where the model reasons, selects tools (search engines, calculators, database write APIs), executes commands, evaluates results, and iterates until a task is achieved.',
+        tools: ['LangGraph', 'CrewAI', 'AutoGPT', 'Microsoft Autogen'],
+        code: `from langgraph.graph import StateGraph\n# Build stateful agent workflow logic\nworkflow = StateGraph(AgentState)\nworkflow.add_node("agent", call_model)\nworkflow.add_node("action", call_tool)`
+      },
+      'ai-copilots': {
+        name: 'AI copilots',
+        layer: 'Layer 9: Applications',
+        color: 'var(--color-l9)',
+        desc: 'Interactive software helpers that run side-by-side with humans. Provide autocomplete suggestions, template generations, and contextual chat within IDEs, word processors, or support CRMs.',
+        tools: ['VS Code API', 'Copilot Kit', 'LlamaIndex Copilot'],
+        code: `// VS Code Extension API register command snippet\nlet disposable = vscode.commands.registerCommand('copilot.autocomplete', () => {\n  triggerCompletionProvider();\n});`
+      },
+      'multimodal-apps': {
+        name: 'Multimodal apps',
+        layer: 'Layer 9: Applications',
+        color: 'var(--color-l9)',
+        desc: 'End-user client software handling multiple input/output layers concurrently, e.g. record user speech -> transcribe -> vision-analysis of screen -> read out response.',
+        tools: ['Streamlit', 'Gradio', 'WebSockets SDKs', 'OpenCV'],
+        code: `import gradio as gr\n# Interface taking both Image and Text input\ninterface = gr.Interface(\n    fn=multimodal_inference, inputs=[gr.Image(), gr.Textbox()], outputs="text"\n)\ninterface.launch()`
+      },
+      'search-rec': {
+        name: 'Search & recommendation',
+        layer: 'Layer 9: Applications',
+        color: 'var(--color-l9)',
+        desc: 'Hybrid engines combining exact keyword retrieval (BM25) with semantic embeddings search, rerank models, and collaborative recommendation databases to suggest relevant products or content.',
+        tools: ['Cohere Rerank', 'Elasticsearch Hybrid', 'Qdrant Reranking'],
+        code: `import cohere\nco = cohere.Client("api-key")\n# Rerank retrieved results for optimal relevance\nresults = co.rerank(\n    query="transformer blocks", documents=docs, top_n=3\n)`
+      },
+      'developer-tooling': {
+        name: 'Developer tooling',
+        layer: 'Layer 9: Applications',
+        color: 'var(--color-l9)',
+        desc: 'Frameworks and SDKs providing built-in memory connectors, chain schemas, model adapters, chunking utilities, and prompt pipelines to accelerate building AI apps.',
+        tools: ['LangChain', 'LlamaIndex', 'Hugging Face Transformers', 'Ollama'],
+        code: `from langchain_openai import ChatOpenAI\n# Initialize standardized OpenAI client connector\nllm = ChatOpenAI(model="gpt-4", temperature=0.7)\nresponse = llm.invoke("What is a self-attention head?")`
+      }
+    };
+
+    /* ── SVG Path Dynamic Positioning ────────────────────────────────── */
+    function updateFeedbackLoop() {
+      const startAnchor = document.getElementById('anchor-l8-out');
+      const endAnchor = document.getElementById('anchor-l1-in');
+      const container = document.getElementById('diagram-container');
+      const pathEl = document.getElementById('loop-path');
+      const svg = document.getElementById('feedback-loop-svg');
+
+      if (!startAnchor || !endAnchor || !container || !pathEl || !svg) return;
+
+      // Handle cases where anchors are hidden (mobile layout)
+      const startStyle = window.getComputedStyle(startAnchor);
+      const endStyle = window.getComputedStyle(endAnchor);
+      if (startStyle.display === 'none' || endStyle.display === 'none') {
+        pathEl.setAttribute('d', '');
+        return;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const startRect = startAnchor.getBoundingClientRect();
+      const endRect = endAnchor.getBoundingClientRect();
+
+      // Coordinates relative to the container
+      const xStart = startRect.left - containerRect.left + startRect.width / 2;
+      const yStart = startRect.top - containerRect.top + startRect.height / 2;
+      
+      const xEnd = endRect.left - containerRect.left + endRect.width / 2;
+      const yEnd = endRect.top - containerRect.top + endRect.height / 2;
+
+      // Draw a smooth bezier curve wrapping out to the left margin
+      // Anchor curves: go left from L8, curve up along the left margin, and come back right to L1
+      const xOffset = 50; // offset inside the SVG canvas
+      const xCurveOuter = 20; // curve limit out to the left
+
+      const d = `M ${xStart} ${yStart} 
+                 C ${xCurveOuter} ${yStart}, 
+                   ${xCurveOuter} ${yEnd}, 
+                   ${xEnd} ${yEnd}`;
+
+      pathEl.setAttribute('d', d);
+      
+      // Update arrow fill color to match L1 color
+      const arrow = svg.querySelector('#arrow path');
+      if (arrow) {
+        arrow.setAttribute('fill', 'var(--color-l1)');
+      }
+    }
+
+    // Run positioning logic on load and window resize
+    window.addEventListener('load', updateFeedbackLoop);
+    window.addEventListener('resize', updateFeedbackLoop);
+    
+    // Periodically double check positions (in case images load or grid settles)
+    setInterval(updateFeedbackLoop, 1000);
+
+    /* ── Simulation Pulse Animation ──────────────────────────────────── */
+    const triggerBtn = document.getElementById('btn-trigger-pulse');
+    const pulseCircle = document.getElementById('flow-pulse');
+    const pulseAnimate = document.getElementById('pulse-animation');
+
+    triggerBtn.addEventListener('click', () => {
+      // Refresh SVG path
+      updateFeedbackLoop();
+
+      const pathData = document.getElementById('loop-path').getAttribute('d');
+      if (!pathData) {
+        alert("The feedback loop is only visible on larger screen widths (Desktop layout). Please expand your window.");
+        return;
+      }
+
+      triggerBtn.disabled = true;
+      triggerBtn.innerHTML = `
+        <svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="animation: spin 1s linear infinite;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+        Flowing...
+      `;
+
+      // Set the path coordinate on the animateMotion tag
+      pulseAnimate.setAttribute('path', pathData);
+      
+      // Reveal the dot
+      pulseCircle.style.display = 'block';
+      
+      // Trigger the SVG animation
+      pulseAnimate.beginElement();
+    });
+
+    pulseAnimate.addEventListener('endEvent', () => {
+      pulseCircle.style.display = 'none';
+      
+      // Reset button
+      triggerBtn.disabled = false;
+      triggerBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        Simulate Feedback Loop
+      `;
+
+      // Trigger cascading ripple glow effect on Layer 1 components
+      const layer1Cards = document.querySelectorAll('#layer-1 .card');
+      layer1Cards.forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.add('pulse-highlight');
+          setTimeout(() => {
+            card.classList.remove('pulse-highlight');
+          }, 1000);
+        }, index * 180);
+      });
+    });
+
+    /* ── Modal Popups Interactivity ──────────────────────────────────── */
+    const modal = document.getElementById('details-modal');
+    const closeBtn = document.getElementById('modal-close-btn');
+    const cards = document.querySelectorAll('.card');
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        const componentId = card.getAttribute('data-id');
+        const data = componentData[componentId];
+        
+        if (!data) return;
+
+        // Populate modal data
+        document.getElementById('modal-title').textContent = data.name;
+        document.getElementById('modal-desc').textContent = data.desc;
+        
+        const badge = document.getElementById('modal-layer-badge');
+        badge.textContent = data.layer;
+        
+        // Find corresponding layer style to extract color
+        const parentRow = card.closest('.layer-row');
+        const layerColor = window.getComputedStyle(parentRow).getPropertyValue('--layer-color');
+        badge.style.backgroundColor = layerColor;
+
+        // Clear and add tools
+        const toolsContainer = document.getElementById('modal-tools');
+        toolsContainer.innerHTML = '';
+        data.tools.forEach(tool => {
+          const badgeEl = document.createElement('span');
+          badgeEl.className = 'modal-tool-badge';
+          badgeEl.textContent = tool;
+          toolsContainer.appendChild(badgeEl);
+        });
+
+        // Set code sample
+        document.getElementById('modal-code').textContent = data.code;
+
+        // Show Modal
+        modal.showModal();
+      });
+    });
+
+    closeBtn.addEventListener('click', () => {
+      modal.close();
+    });
+
+    // Close when clicking outside modal bounds
+    modal.addEventListener('click', (e) => {
+      const dialogDimensions = modal.getBoundingClientRect();
+      if (
+        e.clientX < dialogDimensions.left ||
+        e.clientX > dialogDimensions.right ||
+        e.clientY < dialogDimensions.top ||
+        e.clientY > dialogDimensions.bottom
+      ) {
+        modal.close();
+      }
+    });
+
+    /* ── Hover Spotlight Coordinates (Dynamic Glow Offset) ─────────────── */
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--x', `${x}px`);
+        card.style.setProperty('--y', `${y}px`);
+      });
+    });
+
+    /* ── Expand Explanations Toggle ──────────────────────────────────── */
+    const expandBtn = document.getElementById('btn-expand-all');
+    let explanationsExpanded = false;
+
+    expandBtn.addEventListener('click', () => {
+      explanationsExpanded = !explanationsExpanded;
+      
+      cards.forEach(card => {
+        let textDiv = card.querySelector('.card-desc-preview');
+        
+        if (explanationsExpanded) {
+          const componentId = card.getAttribute('data-id');
+          const data = componentData[componentId];
+          
+          if (!textDiv) {
+            textDiv = document.createElement('div');
+            textDiv.className = 'card-desc-preview';
+            textDiv.style.fontSize = '0.78rem';
+            textDiv.style.color = 'var(--text-muted)';
+            textDiv.style.marginTop = '10px';
+            textDiv.style.borderTop = '1px solid rgba(255,255,255,0.04)';
+            textDiv.style.paddingTop = '8px';
+            textDiv.textContent = data ? data.desc.substring(0, 85) + '...' : '';
+            card.appendChild(textDiv);
+          }
+          expandBtn.textContent = 'Collapse Explanations';
+        } else {
+          if (textDiv) {
+            textDiv.remove();
+          }
+          expandBtn.textContent = 'Expand Explanations';
+        }
+      });
+    });
+
+    /* ── Workflow Path Selection Logic ──────────────────────────────── */
+    const workflowPaths = {
+      'rag': [
+        'structured-data', 'unstructured-data',
+        'feature-engineering', 'data-validation', 'data-versioning',
+        'foundation-models', 'prompt-engineering', 'evaluation',
+        'model-serving', 'containerisation',
+        'api-gateway', 'vector-database', 'rag-pipeline', 'semantic-cache',
+        'guardrails', 'privacy-compliance',
+        'model-monitoring', 'llm-tracing', 'logging-alerts', 'feedback-loops',
+        'ai-copilots', 'multimodal-apps', 'search-rec', 'developer-tooling'
+      ],
+      'finetuning': [
+        'structured-data', 'unstructured-data', 'synthetic-data', 'data-lake',
+        'feature-engineering', 'data-validation', 'feature-store', 'data-versioning',
+        'neural-networks', 'foundation-models', 'fine-tuning', 'evaluation',
+        'gpu-tpu-clusters', 'distributed-training', 'experiment-tracking', 'model-registry', 'automl',
+        'cicd-ml', 'pipeline-orchestration', 'model-serving', 'containerisation',
+        'quantisation', 'edge',
+        'ai-alignment', 'guardrails', 'bias-detection', 'adversarial-tests', 'privacy-compliance',
+        'model-monitoring', 'drift-detection', 'llm-tracing', 'logging-alerts', 'feedback-loops',
+        'developer-tooling'
+      ],
+      'agents': [
+        'structured-data', 'unstructured-data', 'streaming-data',
+        'foundation-models', 'prompt-engineering', 'evaluation',
+        'model-serving', 'containerisation',
+        'api-gateway', 'vector-database', 'rag-pipeline', 'semantic-cache',
+        'guardrails', 'adversarial-tests',
+        'model-monitoring', 'llm-tracing', 'logging-alerts', 'feedback-loops',
+        'ai-agents', 'multimodal-apps', 'developer-tooling'
+      ]
+    };
+
+    const wfButtons = document.querySelectorAll('.btn-wf');
+    const archContainer = document.getElementById('diagram-container');
+
+    wfButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        // Toggle active button class
+        wfButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+
+        const wfType = button.getAttribute('data-wf');
+
+        if (wfType === 'all') {
+          // Reset all filtering
+          archContainer.classList.remove('wf-filtering');
+          document.querySelectorAll('.card').forEach(card => {
+            card.classList.remove('wf-highlighted');
+          });
+        } else {
+          // Apply filtering classes
+          archContainer.classList.add('wf-filtering');
+          const highlightedList = workflowPaths[wfType] || [];
+          
+          document.querySelectorAll('.card').forEach(card => {
+            const cardId = card.getAttribute('data-id');
+            if (highlightedList.includes(cardId)) {
+              card.classList.add('wf-highlighted');
+            } else {
+              card.classList.remove('wf-highlighted');
+            }
+          });
+        }
+        
+        // Dynamic feedback loop path coordinates correction
+        setTimeout(updateFeedbackLoop, 100);
+      });
+    });
+
+    /* ── Switch View (Ops vs Core vs Evolution) ── */
+    function switchView(viewName) {
+      const opsTab = document.getElementById('view-tab-ops');
+      const coreTab = document.getElementById('view-tab-core');
+      const evoTab = document.getElementById('view-tab-evolution');
+      
+      const opsView = document.getElementById('ops-view');
+      const coreView = document.getElementById('core-view');
+      const evoView = document.getElementById('evolution-view');
+      
+      const opsControls = document.querySelector('.controls');
+      const wfFilters = document.querySelector('.workflow-filters');
+      
+      // Reset active tabs and views
+      opsTab.classList.remove('active');
+      coreTab.classList.remove('active');
+      evoTab.classList.remove('active');
+      
+      opsView.style.display = 'none';
+      coreView.style.display = 'none';
+      evoView.style.display = 'none';
+      
+      if (viewName === 'ops') {
+        opsTab.classList.add('active');
+        opsView.style.display = 'block';
+        if (opsControls) opsControls.style.display = 'flex';
+        if (wfFilters) wfFilters.style.display = 'flex';
+        
+        // Recompute feedback loop SVG coordinates
+        setTimeout(updateFeedbackLoop, 100);
+      } else if (viewName === 'core') {
+        coreTab.classList.add('active');
+        coreView.style.display = 'block';
+        if (opsControls) opsControls.style.display = 'none';
+        if (wfFilters) wfFilters.style.display = 'none';
+        
+        // Render matrix grid UI
+        updateMatrixGrid();
+      } else if (viewName === 'evolution') {
+        evoTab.classList.add('active');
+        evoView.style.display = 'block';
+        if (opsControls) opsControls.style.display = 'none';
+        if (wfFilters) wfFilters.style.display = 'none';
+        
+        // Load default Arena state
+        updateArenaUI();
+      }
+    }
+    
+    // Bind to window globally so HTML onclick works
+    window.switchView = switchView;
+
+    /* ── Self-Attention Matrix Simulator Math ── */
+    function updateMatrixGrid() {
+      const sentenceInput = document.getElementById('sentence-input').value.trim();
+      let words = sentenceInput.split(/\s+/).filter(w => w.length > 0).slice(0, 5);
+      if (words.length === 0) words = ["The", "cat", "sat", "on", "mat"];
+      
+      const size = words.length;
+      const causalMaskEnabled = document.getElementById('mask-toggle').checked;
+      
+      // 1. Populate col headers
+      const colHeadersContainer = document.getElementById('matrix-col-headers');
+      colHeadersContainer.innerHTML = '';
+      colHeadersContainer.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      
+      words.forEach(word => {
+        const lbl = document.createElement('div');
+        lbl.className = 'col-label';
+        lbl.textContent = word;
+        colHeadersContainer.appendChild(lbl);
+      });
+      
+      // 2. Populate rows container
+      const rowsContainer = document.getElementById('matrix-rows-container');
+      rowsContainer.innerHTML = '';
+      
+      const logits = [];
+      const scaledLogits = [];
+      const maskedLogits = [];
+      const softmaxProbs = [];
+      const d_k = 8; // Head size
+      
+      for (let i = 0; i < size; i++) {
+        logits[i] = [];
+        scaledLogits[i] = [];
+        maskedLogits[i] = [];
+        
+        for (let j = 0; j < size; j++) {
+          let score = 0;
+          const wQuery = words[i].toLowerCase();
+          const wKey = words[j].toLowerCase();
+          
+          // Mock semantic rules
+          if (wQuery === wKey) {
+            score = 3.5; // High self-attention
+          } else if (wQuery === 'sat' && (wKey === 'cat' || wKey === 'mat')) {
+            score = 5.2; // Verb to subject/object
+          } else if (wQuery === 'on' && wKey === 'mat') {
+            score = 4.8; // Preposition to object
+          } else if (wQuery === 'cat' && wKey === 'the') {
+            score = 3.2; // Noun to article
+          } else if (wQuery === 'mat' && wKey === 'the') {
+            score = 3.0; // Noun to article
+          } else {
+            score = 1.2 + (Math.abs(i - j) * -0.3); // Positional bias
+          }
+          
+          logits[i][j] = parseFloat(score.toFixed(2));
+          scaledLogits[i][j] = parseFloat((score / Math.sqrt(d_k)).toFixed(2));
+          
+          if (causalMaskEnabled && j > i) {
+            maskedLogits[i][j] = -Infinity;
+          } else {
+            maskedLogits[i][j] = scaledLogits[i][j];
+          }
+        }
+        
+        // Row softmax
+        const exps = maskedLogits[i].map(x => x === -Infinity ? 0 : Math.exp(x));
+        const sumExps = exps.reduce((a, b) => a + b, 0);
+        
+        softmaxProbs[i] = [];
+        for (let j = 0; j < size; j++) {
+          if (maskedLogits[i][j] === -Infinity) {
+            softmaxProbs[i][j] = 0;
+          } else {
+            softmaxProbs[i][j] = sumExps > 0 ? parseFloat((exps[j] / sumExps).toFixed(4)) : 0;
+          }
+        }
+      }
+      
+      // Render rows & cells
+      for (let i = 0; i < size; i++) {
+        const rowWrap = document.createElement('div');
+        rowWrap.className = 'row-wrapper';
+        
+        const rowLabel = document.createElement('div');
+        rowLabel.className = 'row-label';
+        rowLabel.textContent = words[i];
+        rowWrap.appendChild(rowLabel);
+        
+        const rowGrid = document.createElement('div');
+        rowGrid.className = 'matrix-grid';
+        rowGrid.style.flex = '1';
+        rowGrid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        
+        for (let j = 0; j < size; j++) {
+          const cell = document.createElement('div');
+          cell.className = 'matrix-cell';
+          
+          const isMasked = maskedLogits[i][j] === -Infinity;
+          if (isMasked) {
+            cell.classList.add('masked');
+          }
+          
+          const bg = document.createElement('div');
+          bg.className = 'matrix-cell-bg';
+          const percentage = (softmaxProbs[i][j] * 100).toFixed(0);
+          bg.style.height = `${percentage}%`;
+          cell.appendChild(bg);
+          
+          const content = document.createElement('div');
+          content.className = 'matrix-cell-content';
+          
+          const val = document.createElement('div');
+          val.className = 'matrix-cell-val';
+          if (isMasked) {
+            val.innerHTML = '<span style="font-size: 0.75rem; opacity: 0.5;">🔒 -∞</span>';
+          } else {
+            val.textContent = `${percentage}%`;
+          }
+          content.appendChild(val);
+          
+          const lbl = document.createElement('div');
+          lbl.className = 'matrix-cell-lbl';
+          lbl.textContent = isMasked ? 'Masked' : `score: ${scaledLogits[i][j]}`;
+          content.appendChild(lbl);
+          
+          cell.appendChild(content);
+          
+          cell.addEventListener('mouseenter', () => {
+            updateInspector(words, i, j, logits[i], scaledLogits[i], maskedLogits[i], softmaxProbs[i], causalMaskEnabled);
+          });
+          
+          rowGrid.appendChild(cell);
+        }
+        
+        rowWrap.appendChild(rowGrid);
+        rowsContainer.appendChild(rowWrap);
+      }
+    }
+
+    function updateInspector(words, qIdx, kIdx, rowLogits, rowScaled, rowMasked, rowSoftmax, causalOn) {
+      const panel = document.getElementById('math-inspector-panel');
+      const d_k = 8;
+      
+      const qWord = words[qIdx];
+      const kWord = words[kIdx];
+      
+      const rawScore = rowLogits[kIdx];
+      const scaledScore = rowScaled[kIdx];
+      const maskedScore = rowMasked[kIdx];
+      const prob = rowSoftmax[kIdx];
+      const percentage = (prob * 100).toFixed(2);
+      
+      const isMasked = maskedScore === -Infinity;
+      const sumExpsVal = rowMasked.map(v => v === -Infinity ? 0 : Math.exp(v)).reduce((a,b)=>a+b, 0).toFixed(2);
+      
+      panel.innerHTML = `
+        <div class="math-step" style="border-left: 3px solid var(--color-l3); background: rgba(0,0,0,0.15);">
+          <div class="math-step-title">
+            <span>Step 1: Raw Dot Product</span>
+            <span style="color:var(--text-muted);font-family:monospace;font-size:0.7rem;">Q_${qWord} • K_${kWord}</span>
+          </div>
+          <div class="math-step-formula">logit = ${rawScore}</div>
+          <div class="math-step-desc">Computes raw similarity between Query ("${qWord}") and Key ("${kWord}"). High scores indicate strong context alignment.</div>
+        </div>
+
+        <div class="math-step" style="border-left: 3px solid var(--color-l3); background: rgba(0,0,0,0.15);">
+          <div class="math-step-title">
+            <span>Step 2: Scaling Factor</span>
+            <span style="color:var(--text-muted);font-family:monospace;font-size:0.7rem;">logit / √d_k</span>
+          </div>
+          <div class="math-step-formula">${rawScore} / √${d_k} = ${scaledScore}</div>
+          <div class="math-step-desc">Divides the raw logit score by the square root of the head dimension ($d_k = 8$) to normalize gradient variance.</div>
+        </div>
+
+        <div class="math-step" style="border-left: 3px solid ${isMasked ? 'var(--color-l5)' : 'var(--color-l8)'}; background: rgba(0,0,0,0.15);">
+          <div class="math-step-title">
+            <span>Step 3: Causal Masking</span>
+            <span style="color:var(--text-muted);font-family:monospace;font-size:0.7rem;">j > i ? -∞ : val</span>
+          </div>
+          <div class="math-step-formula">masked = ${isMasked ? '-∞' : scaledScore}</div>
+          <div class="math-step-desc">
+            ${isMasked 
+              ? `<strong>Active:</strong> Word "${kWord}" (idx ${kIdx}) is in the future relative to "${qWord}" (idx ${qIdx}). Masked to -Infinity.` 
+              : `<strong>Passed:</strong> Word "${kWord}" (idx ${kIdx}) is in the past/present relative to "${qWord}". Score is retained.`}
+          </div>
+        </div>
+
+        <div class="math-step" style="border-left: 3px solid var(--color-l8); background: rgba(0,0,0,0.15);">
+          <div class="math-step-title">
+            <span>Step 4: Softmax Weight</span>
+            <span style="color:var(--text-muted);font-family:monospace;font-size:0.7rem;">e^(x) / Σ e^(x)</span>
+          </div>
+          <div class="math-step-formula">
+            e^(${isMasked ? '-∞' : scaledScore}) / ${sumExpsVal} = ${prob.toFixed(4)} (${percentage}%)
+          </div>
+          <div class="math-step-desc">Normalizes the row using exponentiation, making all unmasked attention values sum to 100%.</div>
+        </div>
+      `;
+    }
+
+    // Attach listeners
+    document.getElementById('sentence-input').addEventListener('input', updateMatrixGrid);
+    document.getElementById('mask-toggle').addEventListener('change', updateMatrixGrid);
+
+    /* ── Model Data ─────────────────────────────────────────────────── */
+    const modelData = {
+      'claude37': {
+        name: 'Claude 3.7 Sonnet',
+        context: '200K tokens',
+        cost: '$3.00 / $15.00',
+        speed: '90 tok/sec',
+        strength: 'Coding & Reasoning'
+      },
+      'gpt4o': {
+        name: 'ChatGPT GPT-4o',
+        context: '128K tokens',
+        cost: '$2.50 / $10.00',
+        speed: '120 tok/sec',
+        strength: 'Speed & Vision'
+      },
+      'gemini15': {
+        name: 'Gemini 1.5 Pro',
+        context: '2,000K tokens',
+        cost: '$1.25 / $5.00',
+        speed: '65 tok/sec',
+        strength: 'Video & Context'
+      },
+      'llama3': {
+        name: 'Llama 3.3 70B',
+        context: '128K tokens',
+        cost: '$0.00 (Self-Hosted)',
+        speed: '140 tok/sec',
+        strength: 'Open & Private'
+      }
+    };
+
+    /* ── Model Arena & Evolution Controller ── */
+    let currentModel = 'claude37';
+    let currentTask = 'reasoning';
+    let simInterval = null;
+    let simTimeout = null;
+
+    function updateArenaUI() {
+      // 1. Update Metrics
+      const model = modelData[currentModel];
+      document.getElementById('metric-context').textContent = model.context;
+      document.getElementById('metric-cost').textContent = model.cost;
+      document.getElementById('metric-speed').textContent = model.speed;
+      document.getElementById('metric-strength').textContent = model.strength;
+
+      // 2. Reset and update simulator view
+      resetSimulation();
+      showActiveTaskContainer();
+    }
+
+    function showActiveTaskContainer() {
+      const containerIds = {
+        'reasoning': 'sim-reasoning-terminal',
+        'agent': 'sim-agent-flow',
+        'needle': 'sim-needle',
+        'structured': 'sim-structured'
+      };
+
+      // Hide all simulation containers
+      Object.values(containerIds).forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+
+      // Show active container
+      const activeId = containerIds[currentTask];
+      const activeEl = document.getElementById(activeId);
+      if (currentTask === 'agent') {
+        activeEl.style.display = 'flex';
+      } else {
+        activeEl.style.display = 'block';
+      }
+
+      // Set label & description banner
+      const taskTitles = {
+        'reasoning': '🧠 Test-Time Compute Simulation',
+        'agent': '🤖 Autonomous Agent Loop Simulation',
+        'needle': '🧵 Needle in a Haystack Search',
+        'structured': '📄 Structured JSON Schema Output'
+      };
+      document.getElementById('sim-task-title').textContent = taskTitles[currentTask];
+
+      const taskDescriptions = {
+        'reasoning': 'Test-Time Compute (Reasoning) mimics models like o1/Claude 3.7 thinking step-by-step in a hidden scratchpad before answering, allowing them to verify constraints and fix logic errors prior to final token generation.',
+        'agent': 'Autonomous Agent Loops show how the model coordinates external tool calls. The model analyzes user intent, calls a search database function, receives raw execution results, and summarizes them for the client.',
+        'needle': 'Needle in a Haystack simulates scanning massive contexts (up to 2,000,000 tokens). The scanner sweeps across 100 pages of text data to pinpoint and retrieve a specific hidden target value with high accuracy.',
+        'structured': 'Structured JSON output forces models to yield responses conforming to strict schemas (e.g., Pydantic models). It converts unstructured messy documents or emails into clean, machine-readable JSON payloads.'
+      };
+      document.getElementById('sim-task-desc').textContent = taskDescriptions[currentTask];
+      
+      // Update details or default structures
+      if (currentTask === 'structured') {
+        document.getElementById('structured-input-text').textContent = `From: gaby.miller@acme.io\nSubject: Purchasing interest\nHi Team,\n\nI am Gaby Miller from Acme Corporation. We have been evaluating your API solutions and are highly interested. We would like to subscribe to the Enterprise Tier for 500 seats starting next month. Please send over the contract.\n\nBest,\nGaby`;
+        document.getElementById('structured-output-json').textContent = '{}';
+      } else if (currentTask === 'reasoning') {
+        const term = document.getElementById('sim-reasoning-terminal');
+        term.innerHTML = '<span style="color:#64748b;">> Ready to run reasoning model analysis. Press "Run Simulation" to begin test-time compute thinking tokens...</span>';
+      } else if (currentTask === 'needle') {
+        // Render 100 pages grid
+        const grid = document.getElementById('needle-pages-grid');
+        grid.innerHTML = '';
+        for (let i = 1; i <= 100; i++) {
+          const page = document.createElement('div');
+          page.className = 'needle-cell';
+          page.id = `needle-page-${i}`;
+          page.textContent = i;
+          grid.appendChild(page);
+        }
+        document.getElementById('needle-stats').textContent = 'Grid represents 1,000,000 tokens (10,000 tokens per page). Click run to start visual needle-in-a-haystack scanning.';
+      } else if (currentTask === 'agent') {
+        // Reset connectors and nodes
+        resetAgentFlowNodes();
+        document.getElementById('agent-terminal-log').textContent = 'Click "Run Simulation" to execute the model-action-system loops.';
+      }
+    }
+
+    function resetAgentFlowNodes() {
+      ['agent-node-start', 'agent-node-tool', 'agent-node-exec', 'agent-node-final'].forEach(id => {
+        document.getElementById(id).classList.remove('active');
+      });
+      ['connector-1', 'connector-2', 'connector-3'].forEach(id => {
+        document.getElementById(id).style.width = '0%';
+      });
+    }
+
+    function resetSimulation() {
+      // Clear timers
+      if (simInterval) clearInterval(simInterval);
+      if (simTimeout) clearTimeout(simTimeout);
+      document.getElementById('sim-status').textContent = 'Idle';
+      document.getElementById('sim-status').style.background = 'rgba(255, 255, 255, 0.05)';
+      document.getElementById('sim-status').style.color = 'var(--text-muted)';
+      document.getElementById('sim-status').style.borderColor = 'var(--border-color)';
+    }
+
+    function runSimulation() {
+      resetSimulation();
+      
+      const statusEl = document.getElementById('sim-status');
+      statusEl.textContent = 'Running';
+      statusEl.style.background = 'rgba(56, 189, 248, 0.15)';
+      statusEl.style.color = '#38bdf8';
+      statusEl.style.borderColor = 'rgba(56, 189, 248, 0.3)';
+
+      if (currentTask === 'reasoning') {
+        runReasoningSimulation();
+      } else if (currentTask === 'agent') {
+        runAgentSimulation();
+      } else if (currentTask === 'needle') {
+        runNeedleSimulation();
+      } else if (currentTask === 'structured') {
+        runStructuredSimulation();
+      }
+    }
+
+    function runReasoningSimulation() {
+      const term = document.getElementById('sim-reasoning-terminal');
+      term.innerHTML = '';
+
+      const steps = [
+        {
+          title: 'Thinking Process: Analyzing Query Constraints',
+          body: 'User requested analysis of a 4-puzzle constraint solver.\n- Checking grid conditions: 4x4 matrix.\n- Parsing rule 1: Red token cannot sit adjacent to Blue token.\n- Parsing rule 2: Yellow token must occupy corner indexes [0,0] or [3,3].'
+        },
+        {
+          title: 'Thinking Process: Generating Permutation Models',
+          body: 'Iterating state space matrix:\n- Total permutation outcomes: 16 positions.\n- Pruning branches violating constraint 1 (Red adjacent to Blue).\n- Pruning branches violating constraint 2 (Yellow corner position).\n- Successfully isolated 4 valid candidate states.'
+        },
+        {
+          title: 'Thinking Process: Verifying Logic Constraints via Backtracking',
+          body: 'Simulating worst-case configurations:\n- If Red is at index [0,1], Blue must be restricted from [0,0], [0,2], [1,1].\n- Validated candidate state 3 satisfies all constraints. Backtracking verification succeeded.'
+        },
+        {
+          title: 'Final Output Computation',
+          body: 'Preparing structured layout response. Completing generation run.'
+        }
+      ];
+
+      let stepIndex = 0;
+
+      function renderNextStep() {
+        if (stepIndex < steps.length) {
+          const step = steps[stepIndex];
+          
+          const header = document.createElement('div');
+          header.className = 'reasoning-step-header';
+          header.innerHTML = `<span>▼</span> <span>${step.title}</span>`;
+          
+          const body = document.createElement('div');
+          body.className = 'reasoning-step-body';
+          
+          term.appendChild(header);
+          term.appendChild(body);
+          term.scrollTop = term.scrollHeight;
+
+          // Type out the step body
+          let charIndex = 0;
+          const text = step.body;
+          simInterval = setInterval(() => {
+            if (charIndex < text.length) {
+              body.textContent += text[charIndex];
+              charIndex++;
+              term.scrollTop = term.scrollHeight;
+            } else {
+              clearInterval(simInterval);
+              stepIndex++;
+              
+              // Bind collapse/expand
+              header.addEventListener('click', () => {
+                if (body.style.display === 'none') {
+                  body.style.display = 'block';
+                  header.querySelector('span').textContent = '▼';
+                } else {
+                  body.style.display = 'none';
+                  header.querySelector('span').textContent = '▶';
+                }
+              });
+
+              simTimeout = setTimeout(renderNextStep, 500);
+            }
+          }, 8); // fast typing
+        } else {
+          // Final Output Block
+          const finalHeader = document.createElement('div');
+          finalHeader.style.color = '#34d399';
+          finalHeader.style.fontWeight = '700';
+          finalHeader.style.marginTop = '10px';
+          finalHeader.textContent = '> Final Solution Output:';
+          term.appendChild(finalHeader);
+
+          const finalBody = document.createElement('div');
+          finalBody.style.color = '#fff';
+          finalBody.style.marginTop = '4px';
+          finalBody.style.padding = '8px';
+          finalBody.style.background = 'rgba(255,255,255,0.03)';
+          finalBody.style.borderRadius = '4px';
+          finalBody.textContent = 'Based on constraint solvers: Position Yellow at [0,0], Red at [1,2], and Blue at [3,3] to fully resolve all adjacency limits.';
+          term.appendChild(finalBody);
+          term.scrollTop = term.scrollHeight;
+
+          finishSimulation();
+        }
+      }
+
+      renderNextStep();
+    }
+
+    function runAgentSimulation() {
+      resetAgentFlowNodes();
+      const log = document.getElementById('agent-terminal-log');
+      log.innerHTML = '';
+
+      const nodeStart = document.getElementById('agent-node-start');
+      const nodeTool = document.getElementById('agent-node-tool');
+      const nodeExec = document.getElementById('agent-node-exec');
+      const nodeFinal = document.getElementById('agent-node-final');
+
+      const conn1 = document.getElementById('connector-1');
+      const conn2 = document.getElementById('connector-2');
+      const conn3 = document.getElementById('connector-3');
+
+      const modelName = modelData[currentModel]?.name || 'Model';
+      // Step 1: Start Node
+      nodeStart.classList.add('active');
+      log.textContent += `[User Prompt]: "Find delivery details for Customer ID 993."\n`;
+      
+      // Step 2: Transition to Tool Call
+      simTimeout = setTimeout(() => {
+        conn1.style.width = '100%';
+        simTimeout = setTimeout(() => {
+          nodeTool.classList.add('active');
+          log.textContent += `[${modelName} / Tool Generator]: Intent matched. Resolving search_database tool.\nTool Arguments:\n{\n  "query": "SELECT order_id, status FROM orders WHERE customer_id = 993"\n}\n`;
+          
+          // Step 3: Transition to Exec
+          simTimeout = setTimeout(() => {
+            conn2.style.width = '100%';
+            simTimeout = setTimeout(() => {
+              nodeExec.classList.add('active');
+              log.textContent += `[System database execution]: Connected to orders DB table. Found 1 match:\n{\n  "order_id": "OR-2026-90",\n  "status": "In Transit via FedEx",\n  "arrival": "2026-06-23"\n}\n`;
+              
+              // Step 4: Transition to final summary
+              simTimeout = setTimeout(() => {
+                conn3.style.width = '100%';
+                simTimeout = setTimeout(() => {
+                  nodeFinal.classList.add('active');
+                  log.textContent += `[Model Final Response]: "Order OR-2026-90 is currently In Transit via FedEx. Expected delivery: June 23, 2026."\n`;
+                  finishSimulation();
+                }, 1000);
+              }, 400);
+            }, 1000);
+          }, 400);
+        }, 1000);
+      }, 500);
+    }
+
+    function runNeedleSimulation() {
+      // Find needle index (between 30 and 80)
+      const needleIdx = Math.floor(Math.random() * 50) + 30;
+      const stats = document.getElementById('needle-stats');
+      stats.textContent = 'Initializing scanner. Scanning 1,000,000 tokens of page data...';
+
+      let currentScan = 1;
+      
+      // Highlight scanned cells one by one
+      simInterval = setInterval(() => {
+        if (currentScan <= 100) {
+          const cell = document.getElementById(`needle-page-${currentScan}`);
+          if (cell) {
+            cell.classList.add('scanned');
+          }
+          
+          if (currentScan === needleIdx) {
+            clearInterval(simInterval);
+            cell.classList.add('target');
+            cell.innerHTML = '🎯';
+            stats.innerHTML = `<span style="color:#34d399;font-weight:700;">Needle Found on Page ${needleIdx}!</span><br/>Retrieval Content: "Secret key: DELTA-7-OMEGA"<br/>Accuracy: 99.9% | Tokens read: ${(needleIdx*10000).toLocaleString()} tokens.`;
+            finishSimulation();
+          } else {
+            stats.textContent = `Scanning document page ${currentScan}/100 (${(currentScan*10000).toLocaleString()} tokens)...`;
+            currentScan++;
+          }
+        } else {
+          clearInterval(simInterval);
+          finishSimulation();
+        }
+      }, 50);
+    }
+
+    function runStructuredSimulation() {
+      const outputPane = document.getElementById('structured-output-json');
+      outputPane.textContent = 'Parsing...';
+
+      const targetJSON = {
+        "lead_name": "Gaby Miller",
+        "company": "Acme Corporation",
+        "email": "gaby.miller@acme.io",
+        "interest_level": "High",
+        "seats_requested": 500,
+        "tier": "Enterprise"
+      };
+
+      const jsonStr = JSON.stringify(targetJSON, null, 2);
+      let charIdx = 0;
+      outputPane.textContent = '';
+      
+      simInterval = setInterval(() => {
+        if (charIdx < jsonStr.length) {
+          outputPane.textContent += jsonStr[charIdx];
+          charIdx++;
+          outputPane.scrollTop = outputPane.scrollHeight;
+        } else {
+          clearInterval(simInterval);
+          finishSimulation();
+        }
+      }, 5);
+    }
+
+    function finishSimulation() {
+      const statusEl = document.getElementById('sim-status');
+      statusEl.textContent = 'Success';
+      statusEl.style.background = 'rgba(16, 185, 129, 0.15)';
+      statusEl.style.color = '#34d399';
+      statusEl.style.borderColor = 'rgba(16, 185, 129, 0.3)';
+    }
+
+    function initEvolutionListeners() {
+      // 1. Timeline items
+      const timelineItems = document.querySelectorAll('.timeline-item');
+      timelineItems.forEach(item => {
+        item.addEventListener('click', () => {
+          timelineItems.forEach(el => el.classList.remove('active'));
+          item.classList.add('active');
+        });
+      });
+
+      // 2. Model Buttons
+      const modelButtons = document.querySelectorAll('.btn-arena');
+      modelButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          modelButtons.forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+          currentModel = btn.getAttribute('data-model');
+          updateArenaUI();
+        });
+      });
+
+      // 3. Task Buttons
+      const taskButtons = document.querySelectorAll('.btn-task');
+      taskButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          taskButtons.forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+          currentTask = btn.getAttribute('data-task');
+          updateArenaUI();
+        });
+      });
+
+      // 4. Run Button
+      document.getElementById('btn-run-simulation').addEventListener('click', runSimulation);
+    }
+
+    // Initialize evolution view on load
+    initEvolutionListeners();
+  </script>
+
+  <!-- Spin keyframes for the simulated loader icon -->
+  <style>
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
+
+</body>
+</html>
