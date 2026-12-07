@@ -569,6 +569,629 @@
       background: rgba(255,255,255,0.03); color: var(--text); cursor: pointer;
     }
     .live-char.active { border-color: var(--blue); background: rgba(96,165,250,0.2); }
+/* ── Mode Toggle Visibility ─────────────────────────────────────── */
+  body.mode-plain .builder-only { display: none !important; }
+  body.mode-builder .plain-only { display: none !important; }
+
+  /* ── Top Learning Progress Bar ──────────────────────────────────── */
+  .learn-progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.06);
+    z-index: 250;
+    pointer-events: none;
+  }
+  .learn-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--blue), var(--purple), var(--green));
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.45);
+  }
+
+  /* ── Nav Controls (Mode Toggle + Glossary + Progress Pill) ──────── */
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .nav-btn:hover {
+    border-color: rgba(59, 130, 246, 0.5);
+    background: rgba(59, 130, 246, 0.12);
+  }
+  .nav-btn.is-builder {
+    border-color: rgba(139, 92, 246, 0.45);
+    background: rgba(139, 92, 246, 0.14);
+    color: #ddd6fe;
+  }
+  .nav-btn.is-plain {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.1);
+    color: #a7f3d0;
+  }
+  .nav-quiz-pill {
+    font-family: var(--mono, 'JetBrains Mono', monospace);
+    font-size: 0.72rem;
+    color: var(--dim);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px 10px;
+  }
+  .nav-quiz-pill.all-done {
+    color: var(--green);
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.08);
+  }
+
+  /* ── Glossary Slide-Over Drawer ─────────────────────────────────── */
+  .glossary-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 12, 0.72);
+    backdrop-filter: blur(6px);
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .glossary-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .glossary-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(440px, 92vw);
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    z-index: 310;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
+  }
+  .glossary-drawer.open {
+    transform: translateX(0);
+  }
+  .glossary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .glossary-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .glossary-close {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--dim);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .glossary-close:hover {
+    color: var(--text);
+    border-color: var(--blue);
+  }
+  .glossary-search-wrap {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .glossary-search {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-family: inherit;
+    font-size: 0.85rem;
+  }
+  .glossary-search:focus {
+    outline: none;
+    border-color: var(--blue);
+  }
+  .glossary-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .glossary-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .glossary-term {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #93c5fd;
+    margin-bottom: 4px;
+  }
+  .glossary-def {
+    font-size: 0.86rem;
+    color: var(--dim);
+    line-height: 1.55;
+  }
+
+  /* ── Quick Check Quiz Cards ─────────────────────────────────────── */
+  .quiz-card {
+    margin-top: 24px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.06), rgba(139, 92, 246, 0.05));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .quiz-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 100px;
+    padding: 3px 10px;
+  }
+  .quiz-status {
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .quiz-status.done { color: var(--green); }
+  .quiz-question {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .quiz-options {
+    display: grid;
+    gap: 8px;
+  }
+  .quiz-opt {
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .quiz-opt:hover:not(:disabled) {
+    border-color: rgba(59, 130, 246, 0.55);
+    background: rgba(59, 130, 246, 0.08);
+  }
+  .quiz-opt:disabled {
+    cursor: default;
+  }
+  .quiz-opt.is-correct {
+    border-color: rgba(16, 185, 129, 0.65);
+    background: rgba(16, 185, 129, 0.14);
+    color: #d1fae5;
+  }
+  .quiz-opt.is-wrong {
+    border-color: rgba(239, 68, 68, 0.6);
+    background: rgba(239, 68, 68, 0.12);
+    color: #fecaca;
+  }
+  .quiz-feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    line-height: 1.55;
+    border: 1px solid var(--border);
+    background: rgba(13, 17, 32, 0.7);
+    color: var(--dim);
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.good {
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #a7f3d0;
+  }
+  .quiz-feedback.try-again {
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+  }
+
+/* ── Part 2: Builder-only callout ────────────────────────────────── */
+  .builder-only {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    color: var(--dim);
+  }
+  .builder-only-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--purple);
+    background: rgba(139, 92, 246, 0.16);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .builder-only a {
+    color: #c4b5fd;
+    font-family: var(--mono, 'JetBrains Mono', monospace);
+    font-size: 0.82rem;
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(196, 181, 253, 0.45);
+  }
+  .builder-only a:hover {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+
+  /* ── Section 7: BPE Tokenizer Demo ───────────────────────────────── */
+  .bpe-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .bpe-preset-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--dim);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .bpe-preset-btn:hover,
+  .bpe-preset-btn.active {
+    color: #93c5fd;
+    border-color: var(--blue);
+    background: rgba(59, 130, 246, 0.15);
+  }
+  .bpe-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .bpe-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 220px;
+  }
+  .bpe-slider-wrap label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .bpe-slider {
+    flex: 1;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .bpe-step-val {
+    font-family: var(--mono, 'JetBrains Mono', monospace);
+    font-size: 0.85rem;
+    color: #93c5fd;
+    min-width: 44px;
+    text-align: right;
+  }
+  .bpe-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+    font-family: var(--mono, 'JetBrains Mono', monospace);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .bpe-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 18px;
+    min-height: 44px;
+  }
+  .bpe-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid;
+    font-family: var(--mono, 'JetBrains Mono', monospace);
+    font-size: 0.88rem;
+    line-height: 1.3;
+    transition: transform 0.15s;
+  }
+  .bpe-chip:hover {
+    transform: translateY(-2px);
+  }
+  .bpe-chip-id {
+    font-size: 0.68rem;
+    opacity: 0.65;
+  }
+  .bpe-merge-note {
+    margin-top: 12px;
+    font-size: 0.84rem;
+    color: var(--dim);
+    min-height: 22px;
+  }
+  .bpe-merge-note strong {
+    color: var(--amber);
+  }
+
+  /* ── Section 8: SFT & Prompt Masking ─────────────────────────────── */
+  .sft-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .sft-prompts,
+  .sft-mode-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sft-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--dim);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sft-pill:hover {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .sft-pill.active-raw {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: var(--amber);
+    color: #fcd34d;
+  }
+  .sft-pill.active-sft {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: var(--green);
+    color: #6ee7b7;
+  }
+  .sft-pill.active-prompt {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: var(--blue);
+    color: #93c5fd;
+  }
+  .sft-output-box {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+  }
+  .sft-output-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .sft-output-text {
+    font-family: var(--mono, 'JetBrains Mono', monospace);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .sft-output-why {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 0.86rem;
+    color: var(--dim);
+  }
+  .mask-diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .mask-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  .mask-row.masked {
+    background: rgba(255, 255, 255, 0.02);
+    opacity: 0.78;
+  }
+  .mask-row.graded {
+    background: rgba(16, 185, 129, 0.07);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+  .mask-role {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    min-width: 88px;
+  }
+  .mask-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+  .mask-tok {
+    font-family: var(--mono, 'JetBrains Mono', monospace);
+    font-size: 0.8rem;
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.3);
+  }
+  .mask-row.masked .mask-tok {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: rgba(148, 163, 184, 0.45);
+  }
+  .mask-row.graded .mask-tok {
+    color: #a7f3d0;
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+  .mask-status {
+    font-family: var(--mono, 'JetBrains Mono', monospace);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .mask-status.off {
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .mask-status.on {
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.16);
+  }
+
+  /* ── Section 9: Frontier Upgrades Grid ───────────────────────────── */
+  .upgrade-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 780px) {
+    .upgrade-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .upgrade-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .upgrade-tag {
+    align-self: flex-start;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .upgrade-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .upgrade-sub {
+    font-size: 0.85rem;
+    color: var(--amber);
+    font-weight: 500;
+  }
+  .upgrade-cmp {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: var(--dim);
+    line-height: 1.55;
+  }
+  .upgrade-old strong {
+    color: var(--muted);
+  }
+  .upgrade-new strong {
+    color: #6ee7b7;
+  }
   </style>
 </head>
 <body>
@@ -580,6 +1203,12 @@
 </div>
 
 <!-- Nav -->
+<!-- Top Sticky Learning Progress Bar -->
+<div class="learn-progress-track" aria-hidden="true">
+  <div class="learn-progress-fill" id="learnProgressFill"></div>
+</div>
+
+<!-- Nav (drop-in replacement for existing <nav>) -->
 <nav>
   <div class="nav-inner">
     <div class="nav-logo">🧠 <span>How LLMs Work</span></div>
@@ -588,13 +1217,36 @@
       <a href="#tokenize">Tokens</a>
       <a href="#attention">Attention</a>
       <a href="#training">Training</a>
+      <a href="#bpe">BPE &amp; SFT</a>
       <a href="#result">Your Model</a>
       <a href="#diagrams">Diagrams</a>
       <a href="#vs-frontier">vs. Frontier</a>
       <a href="architecture/index.html">AI Stack ↗</a>
     </div>
+    <div class="nav-controls">
+      <button type="button" class="nav-btn is-plain" id="modeToggleBtn" aria-pressed="false" title="Switch between beginner-friendly Plain English and technical Builder Mode">
+        🌱 Plain English
+      </button>
+      <button type="button" class="nav-btn" id="glossaryOpenBtn" aria-haspopup="dialog" aria-controls="glossaryDrawer">
+        📖 Glossary
+      </button>
+      <span class="nav-quiz-pill" id="navQuizPill" title="Quick Checks completed">0/5 checks</span>
+    </div>
   </div>
 </nav>
+
+<!-- Slide-Over Glossary Drawer -->
+<div class="glossary-backdrop" id="glossaryBackdrop"></div>
+<aside class="glossary-drawer" id="glossaryDrawer" role="dialog" aria-modal="true" aria-labelledby="glossaryTitle" aria-hidden="true">
+  <div class="glossary-header">
+    <div class="glossary-title" id="glossaryTitle">📖 Plain-English Glossary</div>
+    <button type="button" class="glossary-close" id="glossaryCloseBtn" aria-label="Close glossary">✕</button>
+  </div>
+  <div class="glossary-search-wrap">
+    <input type="search" class="glossary-search" id="glossarySearch" placeholder="Filter terms (e.g. token, attention)..." aria-label="Filter glossary terms" />
+  </div>
+  <div class="glossary-body" id="glossaryBody"></div>
+</aside>
 
 <div class="wrap">
 
@@ -792,6 +1444,22 @@ itos  = {i: ch for i, ch in enumerate(chars)}  # {0:'\n', 1:' ', 2:'!', …}</pr
       The model learns rich meaning in the embedding space, not from the token ID.
     </div>
   </div>
+
+<div class="quiz-card" data-quiz-id="tokenize" data-correct="1"
+     data-explain-ok="Spot on! LLMs don't read letters one by one or whole sentences at once — they chop text into common chunks called tokens (usually whole short words or pieces of longer words)."
+     data-explain-no="Not quite — models break text into reusable word-pieces called tokens (for example, 'unbelievable' might split into 'un', 'believ', 'able'). That keeps the vocabulary compact and fast.">
+  <div class="quiz-header">
+    <span class="quiz-badge">⚡ Quick Check · Tokens</span>
+    <span class="quiz-status">Unanswered</span>
+  </div>
+  <div class="quiz-question">How does an LLM read the sentence you type in?</div>
+  <div class="quiz-options">
+    <button type="button" class="quiz-opt" data-opt="0">It looks up the entire sentence as one single dictionary entry.</button>
+    <button type="button" class="quiz-opt" data-opt="1">It splits the text into common word-pieces called tokens and turns each into a number ID.</button>
+    <button type="button" class="quiz-opt" data-opt="2">It converts the text into an image and scans the pixels.</button>
+  </div>
+  <div class="quiz-feedback" role="status" aria-live="polite"></div>
+</div>
 </section>
 
 <div class="div"></div>
@@ -926,6 +1594,22 @@ itos  = {i: ch for i, ch in enumerate(chars)}  # {0:'\n', 1:' ', 2:'!', …}</pr
       The math is: <code>softmax(Q·Kᵀ / √d) · V</code>
     </div>
   </div>
+
+<div class="quiz-card" data-quiz-id="attention" data-correct="2"
+     data-explain-ok="Exactly right! Self-attention lets each word 'look around' at the other words in the prompt to figure out context — like knowing whether 'bank' means a river or money."
+     data-explain-no="Close, but attention is about context! It lets every token weigh how relevant every other token in the sentence is, so the model knows what 'it' or 'bank' refers to.">
+  <div class="quiz-header">
+    <span class="quiz-badge">⚡ Quick Check · Attention</span>
+    <span class="quiz-status">Unanswered</span>
+  </div>
+  <div class="quiz-question">Why is the "Attention" step so important for understanding a sentence?</div>
+  <div class="quiz-options">
+    <button type="button" class="quiz-opt" data-opt="0">It checks your spelling before sending the message to the server.</button>
+    <button type="button" class="quiz-opt" data-opt="1">It deletes older words so the model forgets the start of the prompt.</button>
+    <button type="button" class="quiz-opt" data-opt="2">It lets each token look at nearby tokens to figure out what words mean in context.</button>
+  </div>
+  <div class="quiz-feedback" role="status" aria-live="polite"></div>
+</div>
 </section>
 
 <div class="div"></div>
@@ -1149,11 +1833,252 @@ itos  = {i: ch for i, ch in enumerate(chars)}  # {0:'\n', 1:' ', 2:'!', …}</pr
       of web pages, books, and code.
     </div>
   </div>
+
+<div class="quiz-card" data-quiz-id="training" data-correct="0"
+     data-explain-ok="Nailed it! During training, the model guesses the next token, compares its guess to the real answer, and nudges millions (or billions) of internal weights to make a better guess next time."
+     data-explain-no="Actually, an LLM learns by playing 'guess the next token' billions of times. Every time it misses, it slightly adjusts its internal weights so it gets closer next time.">
+  <div class="quiz-header">
+    <span class="quiz-badge">⚡ Quick Check · Training</span>
+    <span class="quiz-status">Unanswered</span>
+  </div>
+  <div class="quiz-question">What is an LLM actually doing during pre-training?</div>
+  <div class="quiz-options">
+    <button type="button" class="quiz-opt" data-opt="0">Guessing the next token over and over, and adjusting its weights whenever it guesses wrong.</button>
+    <button type="button" class="quiz-opt" data-opt="1">Saving a giant copy of Wikipedia to search through later with Ctrl+F.</button>
+    <button type="button" class="quiz-opt" data-opt="2">Asking human moderators to write every possible reply in advance.</button>
+  </div>
+  <div class="quiz-feedback" role="status" aria-live="polite"></div>
+</div>
 </section>
 
 <div class="div"></div>
 
 <!-- ── Section 7: Your model's output ────────────────────────────── -->
+<div class="div"></div>
+
+<!-- ── Section 7: Subword Tokenization (BPE) ─────────────────────── -->
+<section id="bpe" class="section">
+  <div class="section-eyebrow">Stage 05 · Subword Tokenization</div>
+  <h2 class="section-title">Subword Tokenization (BPE)</h2>
+  <p class="section-intro">
+    Our mini-model reads one letter at a time, which makes sentences very long.
+    Real LLMs use <strong>Byte Pair Encoding (BPE)</strong> to group common letter
+    patterns into single chunks — shrinking text without losing rare words.
+  </p>
+
+  <div class="analogy">
+    <div class="analogy-label">📖 Analogy</div>
+    <strong>LEGO bricks instead of grains of sand.</strong>
+    Spelling every word letter by letter is like building a castle out of single
+    1-stud bricks. BPE notices you keep snapping <code>t</code> + <code>h</code>
+    together, so it glues them into a <code>th</code> brick. Then <code>th</code> +
+    <code>e</code> becomes <code>the</code>. Common prefixes, suffixes, and whole
+    words snap into reusable pieces so the model reads much faster.
+  </div>
+
+  <div class="tokenizer-demo" style="margin-top:24px">
+    <div class="demo-label">🧱 Interactive · Watch BPE Compress Text</div>
+    <div class="bpe-presets" role="group" aria-label="Sample text presets">
+      <button type="button" class="bpe-preset-btn active" data-bpe-preset="To be, or not to be, that is the question">Shakespeare</button>
+      <button type="button" class="bpe-preset-btn" data-bpe-preset="Unbelievable! She is learning tokenization.">Prefixes &amp; suffixes</button>
+      <button type="button" class="bpe-preset-btn" data-bpe-preset="the cat sat on the mat and the hat">Repeated words</button>
+    </div>
+
+    <input
+      id="bpe-input"
+      class="tok-input"
+      type="text"
+      value="To be, or not to be, that is the question"
+      aria-label="Text to compress with BPE"
+      placeholder="Type any sentence to watch BPE merge pairs..."
+    />
+
+    <div class="bpe-controls">
+      <div class="bpe-slider-wrap">
+        <label for="bpe-steps">Merge Steps</label>
+        <input id="bpe-steps" class="bpe-slider" type="range" min="0" max="20" value="8" />
+        <span id="bpe-step-val" class="bpe-step-val">8 / 20</span>
+      </div>
+      <div id="bpe-badge" class="bpe-badge" aria-live="polite">42 chars → 30 tokens</div>
+    </div>
+
+    <div id="bpe-chips" class="bpe-chips" aria-live="polite"></div>
+    <div id="bpe-merge-note" class="bpe-merge-note"></div>
+  </div>
+
+  <div class="builder-only">
+    <span class="builder-only-badge">Builder Code</span>
+    <span>Train your own BPE vocabulary from scratch in</span>
+    <a href="stages/05_bpe_tokenizer.py">stages/05_bpe_tokenizer.py</a>
+  </div>
+<div class="quiz-card" data-quiz-id="bpe" data-correct="1"
+     data-explain-ok="You got it! BPE starts with individual characters and repeatedly merges the most frequent side-by-side pairs until it builds a clean, compact vocabulary of common chunks."
+     data-explain-no="Think of BPE like compressing frequent letter pairs: it repeatedly merges the most common adjacent pairs (like 't'+'h' → 'th') to build a compact vocabulary.">
+  <div class="quiz-header">
+    <span class="quiz-badge">⚡ Quick Check · BPE</span>
+    <span class="quiz-status">Unanswered</span>
+  </div>
+  <div class="quiz-question">How does Byte-Pair Encoding (BPE) build a tokenizer's vocabulary?</div>
+  <div class="quiz-options">
+    <button type="button" class="quiz-opt" data-opt="0">It randomly drops half the letters from every word to save space.</button>
+    <button type="button" class="quiz-opt" data-opt="1">It repeatedly merges the most frequent pairs of adjacent characters or chunks.</button>
+    <button type="button" class="quiz-opt" data-opt="2">It translates every word into Latin before splitting it.</button>
+  </div>
+  <div class="quiz-feedback" role="status" aria-live="polite"></div>
+</div>
+</section>
+
+<div class="div"></div>
+
+<!-- ── Section 8: Supervised Fine-Tuning (SFT) ───────────────────── -->
+<section id="sft" class="section">
+  <div class="section-eyebrow">Stage 06 · Supervised Fine-Tuning</div>
+  <h2 class="section-title">How Autocomplete Becomes a Helpful Assistant</h2>
+  <p class="section-intro">
+    A pre-trained model is only trained to continue internet text — ask it a
+    question and it might just write <em>more questions</em>.
+    <strong>Supervised Fine-Tuning (SFT)</strong> teaches it to follow a
+    conversation format and actually answer you.
+  </p>
+
+  <div class="card">
+    <div class="demo-label">💬 Interactive · Pre-trained Autocomplete vs. SFT Assistant</div>
+    <div class="sft-toolbar">
+      <div class="sft-prompts" role="group" aria-label="Choose a sample prompt">
+        <button type="button" class="sft-pill active-prompt" data-sft-prompt="0">Who wrote Hamlet?</button>
+        <button type="button" class="sft-pill" data-sft-prompt="1">Explain gravity in one sentence</button>
+      </div>
+      <div class="sft-mode-toggle" role="group" aria-label="Choose model stage">
+        <button type="button" class="sft-pill active-raw" data-sft-mode="raw" aria-pressed="true">Raw Pre-trained Model</button>
+        <button type="button" class="sft-pill" data-sft-mode="sft" aria-pressed="false">After Fine-Tuning (SFT)</button>
+      </div>
+    </div>
+
+    <div id="sft-output-box" class="sft-output-box" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Prompt Masking: Only grade the Assistant's reply</div>
+    <p class="card-body">
+      During SFT, we feed the full conversation into the model, but we
+      <strong>mask out</strong> the loss on the user's question. Why? Because the
+      model shouldn't waste time learning to predict what <em>you</em> will type —
+      it only gets graded on the assistant's answer.
+    </p>
+
+    <div class="mask-diagram" role="img" aria-label="Diagram showing user tokens masked with loss 0 and assistant tokens graded">
+      <div class="mask-row masked">
+        <span class="mask-role" style="color:var(--muted)">User</span>
+        <div class="mask-tokens">
+          <span class="mask-tok">&lt;|user|&gt;</span>
+          <span class="mask-tok">Who</span>
+          <span class="mask-tok">wrote</span>
+          <span class="mask-tok">Hamlet?</span>
+        </div>
+        <span class="mask-status off">loss = 0 (masked)</span>
+      </div>
+      <div class="mask-row graded">
+        <span class="mask-role" style="color:var(--green)">Assistant</span>
+        <div class="mask-tokens">
+          <span class="mask-tok">&lt;|assistant|&gt;</span>
+          <span class="mask-tok">William</span>
+          <span class="mask-tok">Shakespeare</span>
+          <span class="mask-tok">wrote</span>
+          <span class="mask-tok">Hamlet.</span>
+          <span class="mask-tok">&lt;|end|&gt;</span>
+        </div>
+        <span class="mask-status on">graded ✓</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="builder-only">
+    <span class="builder-only-badge">Builder Code</span>
+    <span>See chat formatting and prompt masking in action in</span>
+    <a href="stages/06_sft_finetune.py">stages/06_sft_finetune.py</a>
+  </div>
+<div class="quiz-card" data-quiz-id="sft" data-correct="2"
+     data-explain-ok="Yes! A pre-trained model just predicts text like autocomplete. Fine-Tuning (SFT) teaches it to act like a helpful assistant that answers questions and follows instructions."
+     data-explain-no="Pre-training teaches language patterns, while Supervised Fine-Tuning (SFT) trains the model on curated Q&A examples so it learns to follow instructions helpfully.">
+  <div class="quiz-header">
+    <span class="quiz-badge">⚡ Quick Check · Fine-Tuning (SFT)</span>
+    <span class="quiz-status">Unanswered</span>
+  </div>
+  <div class="quiz-question">Why do we need Supervised Fine-Tuning (SFT) after pre-training?</div>
+  <div class="quiz-options">
+    <button type="button" class="quiz-opt" data-opt="0">To erase everything the model learned during pre-training.</button>
+    <button type="button" class="quiz-opt" data-opt="1">To make the model's font larger on mobile screens.</button>
+    <button type="button" class="quiz-opt" data-opt="2">To turn raw next-word autocomplete into a helpful assistant that follows instructions.</button>
+  </div>
+  <div class="quiz-feedback" role="status" aria-live="polite"></div>
+</div>
+</section>
+
+<div class="div"></div>
+
+<!-- ── Section 9: Modern Frontier Upgrades ───────────────────────── -->
+<section id="modern" class="section">
+  <div class="section-eyebrow">Stage 07 · Frontier Architecture</div>
+  <h2 class="section-title">How Today's Frontier Models Upgrade This</h2>
+  <p class="section-intro">
+    Our mini-LLM follows the classic 2018 GPT-2 blueprint. Today's frontier models
+    (Llama, Claude, Gemma) keep the exact same core loop, but swap in three
+    targeted upgrades for speed, expressiveness, and long-context memory.
+  </p>
+
+  <div class="upgrade-grid">
+    <article class="upgrade-card">
+      <span class="upgrade-tag" style="color:var(--blue);background:rgba(59,130,246,0.14)">Normalization</span>
+      <h3 class="upgrade-title">RMSNorm</h3>
+      <div class="upgrade-sub">Faster balancing</div>
+      <div class="upgrade-cmp">
+        <div class="upgrade-old">
+          <strong>GPT-2 (2018):</strong> LayerNorm computes both the mean and spread of every vector before rescaling.
+        </div>
+        <div class="upgrade-new">
+          <strong>Today:</strong> Skips the mean step and scales only by root-mean-square — same training stability, noticeably faster.
+        </div>
+      </div>
+    </article>
+
+    <article class="upgrade-card">
+      <span class="upgrade-tag" style="color:var(--purple);background:rgba(139,92,246,0.14)">Thinking Layer</span>
+      <h3 class="upgrade-title">SwiGLU</h3>
+      <div class="upgrade-sub">Smart gatekeeper</div>
+      <div class="upgrade-cmp">
+        <div class="upgrade-old">
+          <strong>GPT-2 (2018):</strong> ReLU / GELU acts like a simple one-way valve on each neuron.
+        </div>
+        <div class="upgrade-new">
+          <strong>Today:</strong> Adds a learned gate that multiplies two paths together, letting the model selectively amplify key signals.
+        </div>
+      </div>
+    </article>
+
+    <article class="upgrade-card">
+      <span class="upgrade-tag" style="color:var(--green);background:rgba(16,185,129,0.14)">Positioning</span>
+      <h3 class="upgrade-title">RoPE</h3>
+      <div class="upgrade-sub">Rotating clock hands for relative distance</div>
+      <div class="upgrade-cmp">
+        <div class="upgrade-old">
+          <strong>GPT-2 (2018):</strong> Stamps each word with a fixed seat number (1, 2, 3...), which breaks past the training limit.
+        </div>
+        <div class="upgrade-new">
+          <strong>Today:</strong> Rotates token vectors like clock hands so attention measures the angle (distance) between words at any length.
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="builder-only">
+    <span class="builder-only-badge">Builder Code</span>
+    <span>Compare GPT-2 vs. modern Transformer blocks side-by-side in</span>
+    <a href="stages/07_modern_llm.py">stages/07_modern_llm.py</a>
+  </div>
+</section>
+
+<div class="div"></div>
+
 <section id="result" class="section">
   <div class="section-eyebrow">The payoff</div>
   <h2 class="section-title">Your model, actually writing</h2>
@@ -1768,7 +2693,7 @@ function showDiag(id) {
   document.getElementById('panel-' + id).classList.add('active');
 }
 
-/* ── Live Model Playground (backed by server.py) ──────────────── */
+/* ── Live Model Playground (PyTorch server.py + Zero-Setup Browser Demo Mode) ── */
 (function initLivePlayground() {
   const statusEl   = document.getElementById('live-status');
   const promptEl   = document.getElementById('live-prompt');
@@ -1789,8 +2714,13 @@ function showDiag(id) {
 
   let inspectData = null;
   let selectedTokIdx = 0;
+  let serverMode = false;
 
-  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
   const fmtTok = (ch) => ch === '\n' ? '↵' : (ch === ' ' ? '␣' : ch);
 
   tempEl.addEventListener('input', () => { document.getElementById('val-temp').textContent = tempEl.value; });
@@ -1803,6 +2733,193 @@ function showDiag(id) {
     });
   });
 
+  /* ── Built-in Shakespeare Corpus & Character N-Gram Model (~2KB) ── */
+  const SHAKESPEARE_CORPUS = [
+    'HAMLET:\nTo be, or not to be, that is the question:\nWhether \'tis nobler in the mind to suffer\nThe slings and arrows of outrageous fortune,\nOr to take arms against a sea of troubles,\nAnd by opposing end them. To die, to sleep;\nNo more; and by a sleep to say we end\nThe heart-ache and the thousand natural shocks\nThat flesh is heir to.\n',
+    'ROMEO:\nO, she doth teach the torches to burn bright!\nIt seems she hangs upon the cheek of night\nLike a rich jewel in an Ethiope\'s ear;\nBeauty too rich for use, for earth too dear!\nDid my heart love till now? forswear it, sight!\nFor I ne\'er saw true beauty till this night.\n',
+    'KING:\nWhat news from court, my lord? Speak freely now,\nFor heavy thoughts sit crown\'d upon my brow.\nThe state is shaken by a sudden fear,\nAnd every whisper rings within mine ear.\nLet council gather ere the morning light,\nTo weigh the perils of this troubled night.\n',
+    'FIRST CITIZEN:\nBefore we proceed any further, hear me speak.\nYou are all resolved rather to die than to famish?\nFirst, you know Caius Marcius is chief enemy to the people.\nLet us hence, and seek the noblemen at the gate!\n',
+    'HAMLET:\nO, what a rogue and peasant slave am I!\nIs it not monstrous that this player here,\nBut in a fiction, in a dream of passion,\nCould force his soul so to his own conceit\nThat from her working all his visage wann\'d?\n',
+    'JULIET:\nO Romeo, Romeo! wherefore art thou Romeo?\nDeny thy father and refuse thy name;\nOr, if thou wilt not, be but sworn my love,\nAnd I\'ll no longer be a Capulet.\n',
+    'KING:\nO, my offence is rank, it smells to heaven;\nIt hath the primal eldest curse upon \'t,\nA brother\'s murder. Pray can I not,\nThough inclination be as sharp as will.\n'
+  ].join('\n');
+
+  const MAX_ORDER = 5;
+  const ngramTables = Array.from({ length: MAX_ORDER + 1 }, () => new Map());
+  const vocabSet = new Set();
+
+  for (let i = 0; i < SHAKESPEARE_CORPUS.length; i++) {
+    const ch = SHAKESPEARE_CORPUS[i];
+    vocabSet.add(ch);
+    const unigram = ngramTables[0].get('') || new Map();
+    unigram.set(ch, (unigram.get(ch) || 0) + 1);
+    ngramTables[0].set('', unigram);
+
+    for (let order = 1; order <= MAX_ORDER; order++) {
+      if (i < order) continue;
+      const ctx = SHAKESPEARE_CORPUS.slice(i - order, i);
+      let map = ngramTables[order].get(ctx);
+      if (!map) {
+        map = new Map();
+        ngramTables[order].set(ctx, map);
+      }
+      map.set(ch, (map.get(ch) || 0) + 1);
+    }
+  }
+  const VOCAB = Array.from(vocabSet);
+
+  function computeNextDistribution(contextStr, temperature, topK) {
+    const temp = Math.max(0.05, Number(temperature) || 0.8);
+    const k = Number(topK) > 0 ? Math.floor(Number(topK)) : 0;
+
+    // Interpolated backoff across orders 5..0 so predictions are smooth & natural
+    const scores = new Map();
+    for (const ch of VOCAB) scores.set(ch, 1e-4);
+
+    const weights = [0.05, 0.25, 1.0, 3.0, 8.0, 20.0];
+    for (let order = 0; order <= MAX_ORDER; order++) {
+      const ctx = order === 0 ? '' : contextStr.slice(-order);
+      if (order > 0 && ctx.length < order) continue;
+      const counts = ngramTables[order].get(ctx);
+      if (!counts) continue;
+      let total = 0;
+      counts.forEach(c => { total += c; });
+      if (total === 0) continue;
+      const w = weights[order];
+      counts.forEach((c, ch) => {
+        scores.set(ch, (scores.get(ch) || 0) + w * (c / total));
+      });
+    }
+
+    // Convert to raw logits and apply temperature
+    let entries = Array.from(scores.entries()).map(([token, score]) => ({
+      token,
+      logit: Math.log(score)
+    }));
+    entries.sort((a, b) => b.logit - a.logit);
+
+    if (k > 0 && k < entries.length) {
+      entries = entries.slice(0, k);
+    }
+
+    const scaled = entries.map(e => ({
+      token: e.token,
+      logit: e.logit,
+      scaled: e.logit / temp
+    }));
+    const maxLogit = scaled[0].scaled;
+    let sumExp = 0;
+    for (const e of scaled) {
+      e.exp = Math.exp(e.scaled - maxLogit);
+      sumExp += e.exp;
+    }
+    return scaled.map(e => ({
+      token: e.token,
+      logit: Number(e.logit.toFixed(3)),
+      prob: e.exp / sumExp
+    }));
+  }
+
+  function sampleFromDist(dist) {
+    let r = Math.random();
+    for (let i = 0; i < dist.length; i++) {
+      r -= dist[i].prob;
+      if (r <= 0) return dist[i].token;
+    }
+    return dist[dist.length - 1].token;
+  }
+
+  function browserGenerate(prompt, tokens, temperature, topK) {
+    const t0 = performance.now();
+    const numTokens = Math.max(1, Math.min(400, parseInt(tokens, 10) || 160));
+    let text = String(prompt || '');
+    let generated = '';
+    for (let i = 0; i < numTokens; i++) {
+      const dist = computeNextDistribution(text, temperature, topK);
+      const nextChar = sampleFromDist(dist);
+      generated += nextChar;
+      text += nextChar;
+    }
+    const elapsed_ms = Math.max(1, Math.round(performance.now() - t0));
+    return {
+      prompt: String(prompt || ''),
+      generated,
+      new_tokens: numTokens,
+      elapsed_ms
+    };
+  }
+
+  function buildCausalAttentions(tokens) {
+    const T = tokens.length;
+    const nLayers = 4;
+    const nHeads = 4;
+    const attentions = [];
+
+    const isSpace = (ch) => ch === ' ' || ch === '\n' || ch === '\t';
+    const isPunctOrSpeaker = (ch) => ch === ':' || ch === '\n' || ch === '.' || ch === ',' || ch === '?' || ch === '!' || (ch >= 'A' && ch <= 'Z');
+
+    for (let l = 0; l < nLayers; l++) {
+      const layerHeads = [];
+      const sharpness = 1 + l * 0.28; // deeper layers focus slightly sharper
+      for (let h = 0; h < nHeads; h++) {
+        const mat = [];
+        for (let t = 0; t < T; t++) {
+          const row = new Array(T).fill(0);
+          let sum = 0;
+          for (let j = 0; j <= t; j++) {
+            const dist = t - j;
+            let raw = 0.02;
+            if (h === 0) {
+              // Head 1: previous char & immediate bigram focus
+              if (dist === 1) raw = 4.5 * sharpness;
+              else if (dist === 0) raw = 1.6;
+              else if (dist === 2) raw = 0.9;
+              else raw = 0.08 / (dist + 1);
+            } else if (h === 1) {
+              // Head 2: word start / space boundary focus
+              const prevIsSpace = j === 0 || isSpace(tokens[j - 1]);
+              if (isSpace(tokens[j])) raw = 2.4 * sharpness;
+              else if (prevIsSpace) raw = 3.2 * sharpness;
+              else raw = 0.15;
+              raw *= Math.exp(-0.04 * dist);
+            } else if (h === 2) {
+              // Head 3: recent context window (exponential decay)
+              raw = Math.exp(-0.22 * sharpness * dist) * 2.5;
+            } else {
+              // Head 4: speaker / punctuation / structural anchors
+              if (isPunctOrSpeaker(tokens[j])) raw = 3.6 * sharpness;
+              else if (dist === 0) raw = 1.1;
+              else raw = 0.12;
+              raw *= Math.exp(-0.025 * dist);
+            }
+            row[j] = raw;
+            sum += raw;
+          }
+          for (let j = 0; j <= t; j++) {
+            row[j] = sum > 0 ? row[j] / sum : (j === t ? 1 : 0);
+          }
+          mat.push(row);
+        }
+        layerHeads.push(mat);
+      }
+      attentions.push(layerHeads);
+    }
+    return attentions;
+  }
+
+  function browserInspect(prompt, temperature, topK) {
+    const raw = String(prompt || '');
+    const clipped = raw.length > 64 ? raw.slice(-64) : raw;
+    const tokens = clipped.length > 0 ? Array.from(clipped) : [' '];
+    const dist = computeNextDistribution(raw, temperature, topK);
+    return {
+      tokens,
+      top_predictions: dist.slice(0, 8),
+      attentions: buildCausalAttentions(tokens)
+    };
+  }
+
+  /* ── UI Rendering ──────────────────────────────────────────────── */
   function renderAttentionForToken() {
     if (!inspectData) return;
     const L = parseInt(layerSel.value || '0', 10);
@@ -1824,7 +2941,6 @@ function showDiag(id) {
       stripEl.appendChild(b);
     });
 
-    // Show top attended past positions (causal: <= selectedTokIdx)
     const pairs = weights
       .slice(0, selectedTokIdx + 1)
       .map((w, i) => ({ i, tok: tokens[i], w }))
@@ -1846,17 +2962,26 @@ function showDiag(id) {
   async function runInspect() {
     btnInspect.disabled = true;
     try {
-      const res = await fetch('/api/inspect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: promptEl.value,
-          temperature: parseFloat(tempEl.value),
-          top_k: parseInt(topkEl.value, 10) || null,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Inspect failed');
+      let data;
+      if (serverMode) {
+        const res = await fetch('/api/inspect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: promptEl.value,
+            temperature: parseFloat(tempEl.value),
+            top_k: parseInt(topkEl.value, 10) || null,
+          }),
+        });
+        data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Inspect failed');
+      } else {
+        data = browserInspect(
+          promptEl.value,
+          parseFloat(tempEl.value),
+          parseInt(topkEl.value, 10) || null
+        );
+      }
 
       inspectData = data;
       selectedTokIdx = Math.max(0, data.tokens.length - 1);
@@ -1895,21 +3020,35 @@ function showDiag(id) {
 
   btnGen.addEventListener('click', async () => {
     btnGen.disabled = true;
-    outEl.textContent = '⏳ Generating from trained model…';
+    outEl.textContent = serverMode
+      ? '⏳ Generating from trained model…'
+      : '⏳ Generating in Browser Demo Mode…';
     try {
-      const res = await fetch('/api/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: promptEl.value,
-          tokens: parseInt(tokensEl.value, 10),
-          temperature: parseFloat(tempEl.value),
-          top_k: parseInt(topkEl.value, 10) || null,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Generation failed');
-      outEl.innerHTML = `<span class="prompt-echo">${esc(data.prompt)}</span>${esc(data.generated)}\n\n<span style="color:var(--muted);font-size:0.75rem">— ${data.new_tokens} tokens in ${data.elapsed_ms} ms</span>`;
+      let data;
+      if (serverMode) {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: promptEl.value,
+            tokens: parseInt(tokensEl.value, 10),
+            temperature: parseFloat(tempEl.value),
+            top_k: parseInt(topkEl.value, 10) || null,
+          }),
+        });
+        data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Generation failed');
+      } else {
+        data = browserGenerate(
+          promptEl.value,
+          parseInt(tokensEl.value, 10),
+          parseFloat(tempEl.value),
+          parseInt(topkEl.value, 10) || null
+        );
+      }
+
+      const modeTag = serverMode ? '' : ' · Browser Demo Mode';
+      outEl.innerHTML = `<span class="prompt-echo">${esc(data.prompt)}</span>${esc(data.generated)}\n\n<span style="color:var(--muted);font-size:0.75rem">— ${data.new_tokens} tokens in ${data.elapsed_ms} ms${modeTag}</span>`;
       await runInspect();
     } catch (err) {
       outEl.textContent = '⚠️ ' + err.message;
@@ -1920,25 +3059,34 @@ function showDiag(id) {
 
   btnInspect.addEventListener('click', runInspect);
 
+  function enableBrowserDemoMode() {
+    serverMode = false;
+    statusEl.className = 'live-badge offline';
+    statusEl.textContent = '🟡 Browser Demo Mode (Zero Setup)';
+    btnGen.disabled = false;
+    btnInspect.disabled = false;
+    outEl.textContent = 'Ready in Browser Demo Mode! Click "Generate Text" or "Inspect Next Token & Attention" — zero setup required (or run python server.py for PyTorch weights).';
+  }
+
   fetch('/api/status')
     .then(r => r.ok ? r.json() : Promise.reject(new Error('Not running server.py')))
     .then(st => {
       if (st.loaded) {
+        serverMode = true;
         statusEl.className = 'live-badge online';
         statusEl.textContent = `🟢 Live: ${st.params.toLocaleString()} params (${st.device})`;
         btnGen.disabled = false;
         btnInspect.disabled = false;
         outEl.textContent = 'Ready! Click "Generate Text" or "Inspect Next Token & Attention".';
       } else {
-        statusEl.className = 'live-badge offline';
-        statusEl.textContent = `🟡 Server online, no model (${st.error || 'run train.py'})`;
+        enableBrowserDemoMode();
       }
     })
     .catch(() => {
-      statusEl.className = 'live-badge offline';
-      statusEl.textContent = '⚪ Static mode — run python server.py for live inference';
+      enableBrowserDemoMode();
     });
 })();
+
 </script>
 
 <!-- ══════════════════════════════════════════════════════════════ -->
@@ -2340,5 +3488,408 @@ function showDiag(id) {
 </div><!-- /wrap -->
 </section>
 
+
+<script>
+(function () {
+  'use strict';
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  /* ── 1. Plain English vs Builder Mode ──────────────────────────── */
+  var MODE_KEY = 'llm_guide_mode';
+  var modeBtn = document.getElementById('modeToggleBtn');
+
+  function applyMode(mode) {
+    var isBuilder = mode === 'builder';
+    document.body.classList.toggle('mode-builder', isBuilder);
+    document.body.classList.toggle('mode-plain', !isBuilder);
+    if (modeBtn) {
+      modeBtn.textContent = isBuilder ? '🛠️ Builder Mode' : '🌱 Plain English';
+      modeBtn.classList.toggle('is-builder', isBuilder);
+      modeBtn.classList.toggle('is-plain', !isBuilder);
+      modeBtn.setAttribute('aria-pressed', String(isBuilder));
+    }
+    try { localStorage.setItem(MODE_KEY, isBuilder ? 'builder' : 'plain'); } catch (e) {}
+  }
+
+  var savedMode = 'plain';
+  try {
+    if (localStorage.getItem(MODE_KEY) === 'builder') savedMode = 'builder';
+  } catch (e) {}
+  applyMode(savedMode);
+
+  if (modeBtn) {
+    modeBtn.addEventListener('click', function () {
+      var next = document.body.classList.contains('mode-builder') ? 'plain' : 'builder';
+      applyMode(next);
+    });
+  }
+
+  /* ── 2. Glossary Slide-Over Drawer (10 Key Terms) ──────────────── */
+  var GLOSSARY_TERMS = [
+    { term: 'Token', def: 'A small chunk of text — usually a short word or part of a longer word — that the model reads and predicts one step at a time.' },
+    { term: 'Embedding', def: 'A list of numbers that represents a token\'s meaning, placing similar ideas (like "cat" and "kitten") close together on a map.' },
+    { term: 'Attention', def: 'The mechanism that lets each token look at other tokens in the prompt to understand context, like what "it" refers to.' },
+    { term: 'Weights', def: 'Millions or billions of tiny adjustable dials inside the model. Training tunes these dials so the model predicts better next tokens.' },
+    { term: 'Context Window', def: 'The model\'s short-term working memory — the maximum number of tokens it can see at once while generating a reply.' },
+    { term: 'Temperature', def: 'A creativity dial for picking the next token. Low temperature plays it safe; high temperature takes more surprising risks.' },
+    { term: 'Pre-training', def: 'The first massive learning phase where the model reads huge amounts of text and practices guessing the next token.' },
+    { term: 'Fine-Tuning / SFT', def: 'Supervised Fine-Tuning: teaching a pre-trained model on curated Q&A examples so it behaves like a helpful assistant.' },
+    { term: 'BPE', def: 'Byte-Pair Encoding: a smart compression trick that builds a tokenizer vocabulary by repeatedly merging the most common letter pairs.' },
+    { term: 'Hallucination', def: 'When an LLM confidently invents a false fact because it is predicting plausible-sounding next tokens, not checking a truth database.' }
+  ];
+
+  var drawer = document.getElementById('glossaryDrawer');
+  var backdrop = document.getElementById('glossaryBackdrop');
+  var openBtn = document.getElementById('glossaryOpenBtn');
+  var closeBtn = document.getElementById('glossaryCloseBtn');
+  var searchInput = document.getElementById('glossarySearch');
+  var glossaryBody = document.getElementById('glossaryBody');
+
+  function renderGlossary(filterText) {
+    if (!glossaryBody) return;
+    var q = (filterText || '').trim().toLowerCase();
+    var items = GLOSSARY_TERMS.filter(function (item) {
+      return !q || item.term.toLowerCase().indexOf(q) !== -1 || item.def.toLowerCase().indexOf(q) !== -1;
+    });
+    if (!items.length) {
+      glossaryBody.innerHTML = '<div class="glossary-card"><div class="glossary-def">No matching terms found.</div></div>';
+      return;
+    }
+    glossaryBody.innerHTML = items.map(function (item) {
+      return (
+        '<div class="glossary-card">' +
+          '<div class="glossary-term">' + escapeHtml(item.term) + '</div>' +
+          '<div class="glossary-def">' + escapeHtml(item.def) + '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function setDrawerOpen(isOpen) {
+    if (!drawer || !backdrop) return;
+    drawer.classList.toggle('open', isOpen);
+    backdrop.classList.toggle('open', isOpen);
+    drawer.setAttribute('aria-hidden', String(!isOpen));
+    if (isOpen && searchInput) searchInput.focus();
+  }
+
+  renderGlossary('');
+  if (openBtn) openBtn.addEventListener('click', function () { setDrawerOpen(true); });
+  if (closeBtn) closeBtn.addEventListener('click', function () { setDrawerOpen(false); });
+  if (backdrop) backdrop.addEventListener('click', function () { setDrawerOpen(false); });
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      renderGlossary(searchInput.value);
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && drawer && drawer.classList.contains('open')) {
+      setDrawerOpen(false);
+    }
+  });
+
+  /* ── 3. Interactive Quick Check Quizzes + Learning Progress Bar ── */
+  var progressFill = document.getElementById('learnProgressFill');
+  var quizPill = document.getElementById('navQuizPill');
+  var quizCards = Array.prototype.slice.call(document.querySelectorAll('.quiz-card'));
+  var completedQuizzes = {};
+
+  function updateProgress() {
+    var total = quizCards.length || 5;
+    var doneCount = Object.keys(completedQuizzes).length;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var scrollPct = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+    var quizPct = doneCount / total;
+    var combinedPct = Math.round((scrollPct * 0.5 + quizPct * 0.5) * 100);
+
+    if (progressFill) {
+      progressFill.style.width = Math.min(100, Math.max(4, combinedPct)) + '%';
+    }
+    if (quizPill) {
+      quizPill.textContent = doneCount + '/' + total + ' checks';
+      quizPill.classList.toggle('all-done', doneCount === total);
+    }
+  }
+
+  quizCards.forEach(function (card) {
+    var quizId = card.getAttribute('data-quiz-id') || '';
+    var correctIdx = Number(card.getAttribute('data-correct'));
+    var okMsg = card.getAttribute('data-explain-ok') || 'Correct!';
+    var noMsg = card.getAttribute('data-explain-no') || 'Not quite — try reviewing the section above.';
+    var statusEl = card.querySelector('.quiz-status');
+    var feedbackEl = card.querySelector('.quiz-feedback');
+    var opts = Array.prototype.slice.call(card.querySelectorAll('.quiz-opt'));
+
+    opts.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosenIdx = Number(btn.getAttribute('data-opt'));
+        var isCorrect = chosenIdx === correctIdx;
+
+        opts.forEach(function (other) {
+          other.classList.remove('is-wrong', 'is-correct');
+          var idx = Number(other.getAttribute('data-opt'));
+          if (idx === correctIdx && isCorrect) {
+            other.classList.add('is-correct');
+          }
+        });
+
+        if (isCorrect) {
+          btn.classList.add('is-correct');
+          opts.forEach(function (other) { other.disabled = true; });
+          if (statusEl) {
+            statusEl.textContent = '✓ Checked';
+            statusEl.classList.add('done');
+          }
+          if (feedbackEl) {
+            feedbackEl.textContent = '✅ ' + okMsg;
+            feedbackEl.className = 'quiz-feedback show good';
+          }
+          completedQuizzes[quizId] = true;
+          updateProgress();
+        } else {
+          btn.classList.add('is-wrong');
+          if (feedbackEl) {
+            feedbackEl.textContent = '💡 ' + noMsg;
+            feedbackEl.className = 'quiz-feedback show try-again';
+          }
+        }
+      });
+    });
+  });
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+  updateProgress();
+})();
+</script>
+
+<script>
+(function () {
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ── 1. Interactive BPE Compression Demo ────────────────────────── */
+  const bpeInput = document.getElementById('bpe-input');
+  const bpeSteps = document.getElementById('bpe-steps');
+  const bpeStepVal = document.getElementById('bpe-step-val');
+  const bpeBadge = document.getElementById('bpe-badge');
+  const bpeChips = document.getElementById('bpe-chips');
+  const bpeMergeNote = document.getElementById('bpe-merge-note');
+  const presetBtns = document.querySelectorAll('[data-bpe-preset]');
+
+  const chipPalette = [
+    { bg: 'rgba(59,130,246,0.16)', border: 'rgba(59,130,246,0.45)', color: '#93c5fd' },
+    { bg: 'rgba(139,92,246,0.16)', border: 'rgba(139,92,246,0.45)', color: '#c4b5fd' },
+    { bg: 'rgba(16,185,129,0.16)', border: 'rgba(16,185,129,0.45)', color: '#6ee7b7' },
+    { bg: 'rgba(245,158,11,0.16)', border: 'rgba(245,158,11,0.45)', color: '#fcd34d' },
+    { bg: 'rgba(236,72,153,0.16)', border: 'rgba(236,72,153,0.45)', color: '#f9a8d4' }
+  ];
+
+  function runBpe(text, maxMerges) {
+    let tokens = Array.from(text);
+    let lastMerge = null;
+
+    for (let step = 0; step < maxMerges; step++) {
+      if (tokens.length < 2) break;
+
+      const counts = new Map();
+      const firstIndex = new Map();
+
+      for (let i = 0; i < tokens.length - 1; i++) {
+        const key = tokens[i] + '\u0000' + tokens[i + 1];
+        counts.set(key, (counts.get(key) || 0) + 1);
+        if (!firstIndex.has(key)) firstIndex.set(key, i);
+      }
+
+      let bestKey = null;
+      let bestCount = 1;
+      for (const [key, count] of counts.entries()) {
+        if (
+          count > bestCount ||
+          (count === bestCount && bestKey !== null && firstIndex.get(key) < firstIndex.get(bestKey))
+        ) {
+          bestKey = key;
+          bestCount = count;
+        }
+      }
+
+      if (!bestKey) break;
+
+      const sep = bestKey.indexOf('\u0000');
+      const left = bestKey.slice(0, sep);
+      const right = bestKey.slice(sep + 1);
+      const merged = left + right;
+      lastMerge = { step: step + 1, left, right, merged, count: bestCount };
+
+      const nextTokens = [];
+      for (let i = 0; i < tokens.length; i++) {
+        if (i < tokens.length - 1 && tokens[i] === left && tokens[i + 1] === right) {
+          nextTokens.push(merged);
+          i++;
+        } else {
+          nextTokens.push(tokens[i]);
+        }
+      }
+      tokens = nextTokens;
+    }
+
+    return { tokens, lastMerge };
+  }
+
+  function formatTok(tok) {
+    return escapeHtml(tok.replace(/ /g, '·'));
+  }
+
+  function renderBpe() {
+    if (!bpeInput || !bpeSteps) return;
+    const text = bpeInput.value;
+    const steps = parseInt(bpeSteps.value, 10) || 0;
+    const charCount = Array.from(text).length;
+    const { tokens, lastMerge } = runBpe(text, steps);
+
+    bpeStepVal.textContent = steps + ' / 20';
+
+    if (charCount === 0) {
+      bpeBadge.textContent = '0 chars → 0 tokens';
+      bpeChips.innerHTML = '<span style="color:var(--muted);font-size:0.88rem">Type some text above to see BPE tokens.</span>';
+      bpeMergeNote.textContent = '';
+      return;
+    }
+
+    const savedPct = Math.max(0, Math.round((1 - tokens.length / charCount) * 100));
+    bpeBadge.textContent = charCount + ' chars → ' + tokens.length + ' tokens' + (savedPct > 0 ? ' (-' + savedPct + '%)' : '');
+
+    bpeChips.innerHTML = tokens.map(function (tok, idx) {
+      const style = chipPalette[idx % chipPalette.length];
+      const isMerged = Array.from(tok).length > 1;
+      return (
+        '<span class="bpe-chip" style="background:' + style.bg + ';border-color:' + style.border + ';color:' + style.color + '"' +
+        ' title="Token #' + (idx + 1) + (isMerged ? ' (merged subword)' : ' (single char)') + '">' +
+        '<span>' + formatTok(tok) + '</span>' +
+        '<span class="bpe-chip-id">' + (idx + 1) + '</span>' +
+        '</span>'
+      );
+    }).join('');
+
+    if (steps === 0) {
+      bpeMergeNote.innerHTML = 'Step 0: <strong>Raw characters</strong> — no pairs merged yet.';
+    } else if (lastMerge) {
+      bpeMergeNote.innerHTML =
+        'Latest merge (Step ' + lastMerge.step + '): <strong>"' + formatTok(lastMerge.left) + '" + "' +
+        formatTok(lastMerge.right) + '" → "' + formatTok(lastMerge.merged) + '"</strong> (appeared ' +
+        lastMerge.count + '×)';
+    } else {
+      bpeMergeNote.innerHTML = 'No more repeated pairs left to merge in this text!';
+    }
+  }
+
+  if (bpeInput && bpeSteps) {
+    bpeInput.addEventListener('input', function () {
+      presetBtns.forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.bpePreset === bpeInput.value);
+      });
+      renderBpe();
+    });
+    bpeSteps.addEventListener('input', renderBpe);
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        bpeInput.value = btn.dataset.bpePreset || '';
+        presetBtns.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderBpe();
+      });
+    });
+    renderBpe();
+  }
+
+  /* ── 2. Interactive SFT Toggle Demo ─────────────────────────────── */
+  const sftData = [
+    {
+      prompt: 'Who wrote Hamlet?',
+      raw: {
+        label: 'Raw Pre-trained Model (Autocomplete)',
+        color: 'var(--amber)',
+        text: 'Who wrote Hamlet? Who wrote Macbeth? Who wrote Othello?\nQuizlet Flashcards — 10th Grade English Literature\n1. William Shakespeare  2. Christopher Marlowe...',
+        why: 'Without fine-tuning, the model sees a trivia question and simply predicts more trivia questions from its internet training data.'
+      },
+      sft: {
+        label: 'After Fine-Tuning (SFT Assistant)',
+        color: 'var(--green)',
+        text: 'William Shakespeare wrote Hamlet around 1599–1601.',
+        why: 'SFT trained the model on User/Assistant pairs, so it recognizes the question, answers directly, and stops cleanly.'
+      }
+    },
+    {
+      prompt: 'Explain gravity in one sentence',
+      raw: {
+        label: 'Raw Pre-trained Model (Autocomplete)',
+        color: 'var(--amber)',
+        text: 'Explain gravity in one sentence.\nExplain magnetism in one sentence.\nExplain friction in one sentence.\nPhysics Homework #4 — Due Friday at 5:00 PM.',
+        why: 'To a raw autocomplete model, your instruction looks like the first line of a school worksheet — so it keeps writing more worksheet prompts.'
+      },
+      sft: {
+        label: 'After Fine-Tuning (SFT Assistant)',
+        color: 'var(--green)',
+        text: 'Gravity is the invisible pull between any two objects with mass, keeping our feet on the ground and planets in orbit.',
+        why: 'SFT teaches the model to follow instructions rather than imitate document formatting.'
+      }
+    }
+  ];
+
+  let currentPromptIdx = 0;
+  let currentSftMode = 'raw';
+
+  const sftBox = document.getElementById('sft-output-box');
+  const sftPromptBtns = document.querySelectorAll('[data-sft-prompt]');
+  const sftModeBtns = document.querySelectorAll('[data-sft-mode]');
+
+  function renderSft() {
+    if (!sftBox) return;
+    const item = sftData[currentPromptIdx] || sftData[0];
+    const view = item[currentSftMode];
+
+    sftBox.innerHTML =
+      '<span class="sft-output-tag" style="color:' + view.color + '">' + escapeHtml(view.label) + '</span>' +
+      '<div class="sft-output-text">' + escapeHtml(view.text).replace(/\n/g, '<br/>') + '</div>' +
+      '<div class="sft-output-why">' + escapeHtml(view.why) + '</div>';
+  }
+
+  sftPromptBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentPromptIdx = parseInt(btn.dataset.sftPrompt, 10) || 0;
+      sftPromptBtns.forEach(function (b) { b.classList.remove('active-prompt'); });
+      btn.classList.add('active-prompt');
+      renderSft();
+    });
+  });
+
+  sftModeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentSftMode = btn.dataset.sftMode === 'sft' ? 'sft' : 'raw';
+      sftModeBtns.forEach(function (b) {
+        const isSft = b.dataset.sftMode === 'sft';
+        const isActive = b.dataset.sftMode === currentSftMode;
+        b.classList.remove('active-raw', 'active-sft');
+        if (isActive) b.classList.add(isSft ? 'active-sft' : 'active-raw');
+        b.setAttribute('aria-pressed', String(isActive));
+      });
+      renderSft();
+    });
+  });
+
+  renderSft();
+})();
+</script>
 </body>
 </html>

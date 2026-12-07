@@ -21,21 +21,33 @@ You'll train a **real transformer model** in ~3 minutes on your laptop, then rea
 
 ## 📸 Interactive Guide
 
-Open `index.html` in your browser (via a local server — see below) to access:
+Open `index.html` directly in your browser (or via **GitHub Pages** / `python server.py`) to access:
 
 | Feature | Description |
 |---|---|
-| 🔤 **Tokenizer demo** | Type anything — watch characters become token IDs in real time |
-| 🔍 **Attention visualizer** | Click any word, see what it "attends to" with animated bars |
-| 🏗️ **Architecture diagram** | Full SVG data-flow from input text → next character |
-| 🔄 **Sequence diagram** | Step-by-step: one forward pass across 5 actors |
-| 🎯 **Use-case diagram** | UML-style: what frontier LLMs can actually do |
-| ⚡ **vs. Frontier models** | Scale tables comparing your model to Claude / GPT-4 |
-| 💡 **FAQ accordions** | "Why is it smart?", "How are numbers assigned?", "What is MoE?" |
+| 🌱 **Plain English / Builder Mode** | Toggle between jargon-free analogies (default) and code/math details |
+| 📖 **Interactive Glossary & Quizzes** | 10-term jargon decoder + 5 "Quick Check" cards with a progress bar |
+| 🔤 **Tokenizer & BPE demos** | Watch characters become IDs, and slide through BPE subword merges |
+| 🔍 **Attention visualizer** | Click any word or character to see what it "attends to" |
+| 💬 **SFT & Modern Upgrades** | See how autocomplete becomes an assistant + RMSNorm/SwiGLU/RoPE |
+| 🎭 **Zero-Setup Shakespeare Playground** | Generate text & inspect probabilities in-browser (or via `server.py` PyTorch) |
+| 🏗️ **Architecture & Sequence Diagrams** | Full SVG data-flow + link to the [9-Layer AI Stack](architecture/index.html) |
 
 ---
 
 ## 🚀 Quick Start
+
+### Option A: For Non-Engineers (Zero Setup — Browser / GitHub Pages)
+
+No terminal, Python, or installation needed:
+1. **Online:** Enable **GitHub Pages** on this repo (`Settings → Pages → Deploy from branch: main`) and share the URL.
+2. **Offline:** Double-click `index.html` to open it in any browser.
+
+The **Plain English** guide, **BPE / SFT** demos, **Quick Checks**, **Glossary**, and **Browser Demo Mode** Shakespeare playground all work 100% client-side.
+
+---
+
+### Option B: For Builders (Train the Real PyTorch Model Yourself)
 
 ### 1. Install dependencies
 
