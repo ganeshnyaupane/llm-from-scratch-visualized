@@ -33,7 +33,9 @@ class Head(nn.Module):
         self.dropout = nn.Dropout(dropout)
         self.head_size = head_size
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, x: torch.Tensor, return_attn: bool = False
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         B, T, C = x.shape
         k = self.key(x)    # [B, T, head_size]
         q = self.query(x)  # [B, T, head_size]
@@ -43,9 +45,11 @@ class Head(nn.Module):
         wei = q @ k.transpose(-2, -1) * (self.head_size ** -0.5)  # [B, T, T]
         wei = wei.masked_fill(self.tril[:T, :T] == 0, float('-inf'))
         wei = F.softmax(wei, dim=-1)
+        attn_weights = wei
         wei = self.dropout(wei)
 
-        return wei @ v  # [B, T, head_size]
+        out = wei @ v  # [B, T, head_size]
+        return (out, attn_weights) if return_attn else out
 
 
 class MultiHeadAttention(nn.Module):
@@ -57,7 +61,14 @@ class MultiHeadAttention(nn.Module):
         self.proj    = nn.Linear(num_heads * head_size, n_embd)
         self.dropout = nn.Dropout(dropout)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, x: torch.Tensor, return_attn: bool = False
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+        if return_attn:
+            results = [h(x, return_attn=True) for h in self.heads]
+            out = torch.cat([r[0] for r in results], dim=-1)
+            attns = torch.stack([r[1] for r in results], dim=1)  # [B, n_head, T, T]
+            return self.dropout(self.proj(out)), attns
         out = torch.cat([h(x) for h in self.heads], dim=-1)
         return self.dropout(self.proj(out))
 
@@ -89,7 +100,14 @@ class Block(nn.Module):
         self.ln1  = nn.LayerNorm(n_embd)
         self.ln2  = nn.LayerNorm(n_embd)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, x: torch.Tensor, return_attn: bool = False
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+        if return_attn:
+            sa_out, attn = self.sa(self.ln1(x), return_attn=True)
+            x = x + sa_out
+            x = x + self.ffwd(self.ln2(x))
+            return x, attn
         x = x + self.sa(self.ln1(x))    # attention with residual
         x = x + self.ffwd(self.ln2(x))  # FFN with residual
         return x
@@ -153,13 +171,15 @@ class GPTLanguageModel(nn.Module):
         self,
         idx: torch.Tensor,               # [B, T] integer token ids
         targets: torch.Tensor | None = None,
-    ) -> tuple[torch.Tensor, torch.Tensor | None]:
+        return_attentions: bool = False,
+    ) -> tuple[torch.Tensor, torch.Tensor | None] | tuple[torch.Tensor, torch.Tensor | None, torch.Tensor]:
         """
         Forward pass.
 
         Returns:
             logits: [B, T, vocab_size]  — raw scores for each next token
             loss:   scalar cross-entropy loss (None if no targets given)
+            attentions (optional): [B, n_layer, n_head, T, T] attention weights
         """
         B, T = idx.shape
         assert T <= self.block_size, f"Sequence length {T} > block_size {self.block_size}"
@@ -170,7 +190,14 @@ class GPTLanguageModel(nn.Module):
         x = tok_emb + pos_emb                                             # [B, T, C]
 
         # Transformer blocks
-        x = self.blocks(x)    # [B, T, C]
+        if return_attentions:
+            layer_attns = []
+            for block in self.blocks:
+                x, attn = block(x, return_attn=True)
+                layer_attns.append(attn)
+            attentions = torch.stack(layer_attns, dim=1)  # [B, n_layer, n_head, T, T]
+        else:
+            x = self.blocks(x)    # [B, T, C]
         x = self.ln_f(x)      # [B, T, C]
 
         # Project to vocabulary
@@ -183,6 +210,8 @@ class GPTLanguageModel(nn.Module):
             B, T, V = logits.shape
             loss = F.cross_entropy(logits.view(B * T, V), targets.view(B * T))
 
+        if return_attentions:
+            return logits, loss, attentions
         return logits, loss
 
     @torch.no_grad()

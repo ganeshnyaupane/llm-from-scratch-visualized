@@ -87,15 +87,15 @@ python generate.py --prompt "HAMLET:" --length 300 --temp 0.7 --top_k 40
 | `--temp` | `1.0` | `<1` = focused, `>1` = creative |
 | `--top_k` | `None` | Restrict to top-k next tokens |
 
-### 4. View the interactive guide
+### 4. View the interactive guide (with live model inference)
 
 ```bash
-python -m http.server 8888 --bind 127.0.0.1
+python server.py
 ```
 
-Then open **http://127.0.0.1:8888** in your browser.
+Then open **http://127.0.0.1:8888** in your browser to interact with the visual guide **and** run live text generation, next-token probability inspection, and real attention weight visualization backed by `checkpoints/model.pt`.
 
-> ⚠️ The guide must be served over HTTP — browsers block `file://` local JavaScript for security reasons.
+*(For static preview only without PyTorch, you can still run `python -m http.server 8888 --bind 127.0.0.1`.)*
 
 ---
 
@@ -103,17 +103,24 @@ Then open **http://127.0.0.1:8888** in your browser.
 
 ```
 mini_llm/
-├── index.html          # Interactive visual learning guide
+├── index.html          # Interactive visual learning guide + live playground
+├── server.py           # Local HTTP server + JSON API for live model inference
 ├── model.py            # GPT architecture (Head, MultiHeadAttention, Block, GPTLanguageModel)
 ├── train.py            # Training loop with AdamW optimizer
 ├── generate.py         # Text generation with temperature + top-k sampling
 ├── requirements.txt    # PyTorch only
 │
+├── architecture/
+│   └── index.html      # 9-layer Modern AI Development Architecture diagram
+│
 └── stages/             # Step-by-step educational scripts
     ├── 01_tokenizer.py     # Character vocab + encode/decode
     ├── 02_embeddings.py    # Token + positional embeddings
     ├── 03_attention.py     # Self-attention from scratch
-    └── 04_transformer.py   # Full transformer block
+    ├── 04_transformer.py   # Full transformer block
+    ├── 05_bpe_tokenizer.py # Subword BPE tokenization from scratch
+    ├── 06_sft_finetune.py  # Supervised Fine-Tuning (SFT) with loss masking
+    └── 07_modern_llm.py    # Modern upgrades: RMSNorm, SwiGLU, and RoPE
 ```
 
 Run any stage script independently to understand that component in isolation:

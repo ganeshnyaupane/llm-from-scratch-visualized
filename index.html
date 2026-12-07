@@ -468,6 +468,107 @@
     .scale-label { font-size: 0.75rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
     .scale-vs { font-size: 0.7rem; color: var(--border); font-weight: 600;
       text-transform: uppercase; margin: 4px 0; }
+
+    /* ── Live Model Playground ────────────────────────────────────── */
+    .live-card {
+      margin-top: 24px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .live-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; font-weight: 600; padding: 5px 12px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); color: var(--muted);
+    }
+    .live-badge.online { color: var(--green); border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.08); }
+    .live-badge.offline { color: var(--amber); border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.08); }
+    .live-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .live-preset {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      color: var(--muted); font-family: var(--mono); font-size: 0.78rem;
+      padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: all .15s;
+    }
+    .live-preset:hover { color: var(--text); border-color: var(--blue); }
+    .live-textarea {
+      width: 100%; min-height: 76px; resize: vertical;
+      background: #0b0e14; color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px 14px; font-family: var(--mono); font-size: 0.9rem; line-height: 1.5;
+    }
+    .live-textarea:focus { outline: none; border-color: var(--blue); }
+    .live-controls {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      margin: 14px 0;
+    }
+    @media(max-width:650px) { .live-controls { grid-template-columns: 1fr; } }
+    .live-ctrl {
+      background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px 12px;
+    }
+    .live-ctrl label {
+      display: flex; justify-content: space-between;
+      font-size: 0.78rem; color: var(--muted); margin-bottom: 6px;
+    }
+    .live-ctrl strong { color: var(--text); font-family: var(--mono); }
+    .live-ctrl input[type="range"] { width: 100%; accent-color: var(--blue); }
+    .live-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .live-btn {
+      padding: 9px 16px; border-radius: 8px; border: 1px solid var(--border);
+      font-weight: 600; font-size: 0.86rem; cursor: pointer; transition: all .15s;
+      background: var(--blue); color: #090c10;
+    }
+    .live-btn.secondary { background: rgba(255,255,255,0.05); color: var(--text); }
+    .live-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .live-output {
+      background: #0b0e14; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px;
+      font-family: var(--mono); font-size: 0.86rem; line-height: 1.65;
+      white-space: pre-wrap; min-height: 90px; color: var(--text);
+    }
+    .live-output .prompt-echo { color: var(--blue); }
+    .live-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;
+    }
+    @media(max-width:760px) { .live-grid { grid-template-columns: 1fr; } }
+    .live-subbox {
+      background: #0b0e14; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px;
+    }
+    .live-subbox-title {
+      font-size: 0.8rem; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .prob-row {
+      display: grid; grid-template-columns: 54px 1fr 56px; align-items: center;
+      gap: 8px; margin-bottom: 6px; font-family: var(--mono); font-size: 0.78rem;
+    }
+    .prob-tok {
+      background: rgba(255,255,255,0.06); border-radius: 4px;
+      padding: 2px 6px; text-align: center; color: var(--text);
+    }
+    .prob-bar-wrap { background: rgba(255,255,255,0.05); height: 10px; border-radius: 999px; overflow: hidden; }
+    .prob-bar { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 999px; }
+    .prob-val { text-align: right; color: var(--muted); }
+    .live-attn-selects { display: flex; gap: 6px; }
+    .live-attn-selects select {
+      background: var(--bg2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 8px; font-size: 0.75rem;
+    }
+    .live-char-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+    .live-char {
+      font-family: var(--mono); font-size: 0.78rem; padding: 3px 6px;
+      border-radius: 5px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); color: var(--text); cursor: pointer;
+    }
+    .live-char.active { border-color: var(--blue); background: rgba(96,165,250,0.2); }
   </style>
 </head>
 <body>
@@ -490,6 +591,7 @@
       <a href="#result">Your Model</a>
       <a href="#diagrams">Diagrams</a>
       <a href="#vs-frontier">vs. Frontier</a>
+      <a href="architecture/index.html">AI Stack ↗</a>
     </div>
   </div>
 </nav>
@@ -1080,6 +1182,67 @@ He that heaven ou</div>
     </div>
   </div>
 
+  <!-- Live Model Playground -->
+  <div class="live-card" id="live-playground">
+    <div class="live-header">
+      <div>
+        <div class="card-title" style="margin-bottom:2px">⚡ Live Model Playground</div>
+        <div style="font-size:0.84rem;color:var(--muted)">Run real inference &amp; inspect actual attention weights from <code style="font-family:var(--mono)">checkpoints/model.pt</code>.</div>
+      </div>
+      <span class="live-badge offline" id="live-status">⏳ Checking local model server…</span>
+    </div>
+
+    <div class="live-presets">
+      <button type="button" class="live-preset" data-prompt="HAMLET:&#10;To be, or not to ">HAMLET: To be...</button>
+      <button type="button" class="live-preset" data-prompt="ROMEO:&#10;O, she doth teach ">ROMEO: O, she...</button>
+      <button type="button" class="live-preset" data-prompt="KING:&#10;What news from ">KING: What news...</button>
+      <button type="button" class="live-preset" data-prompt="FIRST CITIZEN:&#10;">FIRST CITIZEN:</button>
+    </div>
+
+    <textarea id="live-prompt" class="live-textarea" placeholder="Type a Shakespeare-style prompt...">HAMLET:
+To be, or not to </textarea>
+
+    <div class="live-controls">
+      <div class="live-ctrl">
+        <label><span>Temperature</span><strong id="val-temp">0.8</strong></label>
+        <input type="range" id="ctrl-temp" min="0.2" max="1.6" step="0.1" value="0.8" />
+      </div>
+      <div class="live-ctrl">
+        <label><span>Tokens to generate</span><strong id="val-tokens">160</strong></label>
+        <input type="range" id="ctrl-tokens" min="40" max="300" step="20" value="160" />
+      </div>
+      <div class="live-ctrl">
+        <label><span>Top-K filter (0 = off)</span><strong id="val-topk">40</strong></label>
+        <input type="range" id="ctrl-topk" min="0" max="65" step="5" value="40" />
+      </div>
+    </div>
+
+    <div class="live-actions">
+      <button type="button" class="live-btn" id="btn-generate" disabled>✨ Generate Text</button>
+      <button type="button" class="live-btn secondary" id="btn-inspect" disabled>🔍 Inspect Next Token &amp; Attention</button>
+    </div>
+
+    <div class="live-output" id="live-output">Start the local server with <code>python server.py</code> and open <code>http://127.0.0.1:8888</code> to generate live text from your trained checkpoint.</div>
+
+    <div class="live-grid" id="live-inspect-grid" style="display:none">
+      <div class="live-subbox">
+        <div class="live-subbox-title"><span>🎯 Next-Token Probabilities (Top 8)</span></div>
+        <div id="live-probs"></div>
+      </div>
+      <div class="live-subbox">
+        <div class="live-subbox-title">
+          <span>👁️ Real Attention Weights</span>
+          <div class="live-attn-selects">
+            <select id="attn-layer"></select>
+            <select id="attn-head"></select>
+          </div>
+        </div>
+        <div class="live-char-strip" id="live-char-strip"></div>
+        <div id="live-attn-bars"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="card" style="margin-top:20px">
     <div class="card-title">🧐 Why does it look weird?</div>
     <div class="card-body">
@@ -1604,6 +1767,178 @@ function showDiag(id) {
   document.getElementById('tab-' + id).classList.add('active');
   document.getElementById('panel-' + id).classList.add('active');
 }
+
+/* ── Live Model Playground (backed by server.py) ──────────────── */
+(function initLivePlayground() {
+  const statusEl   = document.getElementById('live-status');
+  const promptEl   = document.getElementById('live-prompt');
+  const tempEl     = document.getElementById('ctrl-temp');
+  const tokensEl   = document.getElementById('ctrl-tokens');
+  const topkEl     = document.getElementById('ctrl-topk');
+  const btnGen     = document.getElementById('btn-generate');
+  const btnInspect = document.getElementById('btn-inspect');
+  const outEl      = document.getElementById('live-output');
+  const gridEl     = document.getElementById('live-inspect-grid');
+  const probsEl    = document.getElementById('live-probs');
+  const stripEl    = document.getElementById('live-char-strip');
+  const attnBarsEl = document.getElementById('live-attn-bars');
+  const layerSel   = document.getElementById('attn-layer');
+  const headSel    = document.getElementById('attn-head');
+
+  if (!statusEl) return;
+
+  let inspectData = null;
+  let selectedTokIdx = 0;
+
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const fmtTok = (ch) => ch === '\n' ? '↵' : (ch === ' ' ? '␣' : ch);
+
+  tempEl.addEventListener('input', () => { document.getElementById('val-temp').textContent = tempEl.value; });
+  tokensEl.addEventListener('input', () => { document.getElementById('val-tokens').textContent = tokensEl.value; });
+  topkEl.addEventListener('input', () => { document.getElementById('val-topk').textContent = topkEl.value; });
+
+  document.querySelectorAll('.live-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      promptEl.value = btn.getAttribute('data-prompt') || '';
+    });
+  });
+
+  function renderAttentionForToken() {
+    if (!inspectData) return;
+    const L = parseInt(layerSel.value || '0', 10);
+    const H = parseInt(headSel.value || '0', 10);
+    const tokens = inspectData.tokens;
+    const weights = inspectData.attentions[L][H][selectedTokIdx] || [];
+
+    stripEl.innerHTML = '';
+    tokens.forEach((tok, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'live-char' + (idx === selectedTokIdx ? ' active' : '');
+      b.textContent = fmtTok(tok);
+      b.title = `Position ${idx}: ${JSON.stringify(tok)}`;
+      b.addEventListener('click', () => {
+        selectedTokIdx = idx;
+        renderAttentionForToken();
+      });
+      stripEl.appendChild(b);
+    });
+
+    // Show top attended past positions (causal: <= selectedTokIdx)
+    const pairs = weights
+      .slice(0, selectedTokIdx + 1)
+      .map((w, i) => ({ i, tok: tokens[i], w }))
+      .sort((a, b) => b.w - a.w)
+      .slice(0, 8);
+
+    attnBarsEl.innerHTML = pairs.map(p => `
+      <div class="prob-row">
+        <span class="prob-tok" title="pos ${p.i}">${esc(fmtTok(p.tok))} <small style="color:var(--muted)">#${p.i}</small></span>
+        <div class="prob-bar-wrap"><div class="prob-bar" style="width:${(p.w * 100).toFixed(1)}%"></div></div>
+        <span class="prob-val">${(p.w * 100).toFixed(1)}%</span>
+      </div>
+    `).join('');
+  }
+
+  layerSel.addEventListener('change', renderAttentionForToken);
+  headSel.addEventListener('change', renderAttentionForToken);
+
+  async function runInspect() {
+    btnInspect.disabled = true;
+    try {
+      const res = await fetch('/api/inspect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: promptEl.value,
+          temperature: parseFloat(tempEl.value),
+          top_k: parseInt(topkEl.value, 10) || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Inspect failed');
+
+      inspectData = data;
+      selectedTokIdx = Math.max(0, data.tokens.length - 1);
+
+      if (layerSel.options.length === 0 && data.attentions.length > 0) {
+        data.attentions.forEach((_, li) => {
+          const opt = document.createElement('option');
+          opt.value = String(li);
+          opt.textContent = `Layer ${li + 1}`;
+          layerSel.appendChild(opt);
+        });
+        data.attentions[0].forEach((_, hi) => {
+          const opt = document.createElement('option');
+          opt.value = String(hi);
+          opt.textContent = `Head ${hi + 1}`;
+          headSel.appendChild(opt);
+        });
+      }
+
+      probsEl.innerHTML = data.top_predictions.map(p => `
+        <div class="prob-row">
+          <span class="prob-tok">${esc(fmtTok(p.token))}</span>
+          <div class="prob-bar-wrap"><div class="prob-bar" style="width:${(p.prob * 100).toFixed(1)}%"></div></div>
+          <span class="prob-val">${(p.prob * 100).toFixed(1)}%</span>
+        </div>
+      `).join('');
+
+      gridEl.style.display = 'grid';
+      renderAttentionForToken();
+    } catch (err) {
+      outEl.textContent = '⚠️ ' + err.message;
+    } finally {
+      btnInspect.disabled = false;
+    }
+  }
+
+  btnGen.addEventListener('click', async () => {
+    btnGen.disabled = true;
+    outEl.textContent = '⏳ Generating from trained model…';
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: promptEl.value,
+          tokens: parseInt(tokensEl.value, 10),
+          temperature: parseFloat(tempEl.value),
+          top_k: parseInt(topkEl.value, 10) || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Generation failed');
+      outEl.innerHTML = `<span class="prompt-echo">${esc(data.prompt)}</span>${esc(data.generated)}\n\n<span style="color:var(--muted);font-size:0.75rem">— ${data.new_tokens} tokens in ${data.elapsed_ms} ms</span>`;
+      await runInspect();
+    } catch (err) {
+      outEl.textContent = '⚠️ ' + err.message;
+    } finally {
+      btnGen.disabled = false;
+    }
+  });
+
+  btnInspect.addEventListener('click', runInspect);
+
+  fetch('/api/status')
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('Not running server.py')))
+    .then(st => {
+      if (st.loaded) {
+        statusEl.className = 'live-badge online';
+        statusEl.textContent = `🟢 Live: ${st.params.toLocaleString()} params (${st.device})`;
+        btnGen.disabled = false;
+        btnInspect.disabled = false;
+        outEl.textContent = 'Ready! Click "Generate Text" or "Inspect Next Token & Attention".';
+      } else {
+        statusEl.className = 'live-badge offline';
+        statusEl.textContent = `🟡 Server online, no model (${st.error || 'run train.py'})`;
+      }
+    })
+    .catch(() => {
+      statusEl.className = 'live-badge offline';
+      statusEl.textContent = '⚪ Static mode — run python server.py for live inference';
+    });
+})();
 </script>
 
 <!-- ══════════════════════════════════════════════════════════════ -->
