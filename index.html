@@ -2540,6 +2540,7 @@ To be, or not to </textarea>
 </div><!-- /wrap -->
 </div><!-- /page -->
 
+<script src="assets/model_web.js"></script>
 <script>
 /* ── FAQ toggle ─────────────────────────────────────────────────── */
 function toggleFaq(id) {
@@ -2715,6 +2716,7 @@ function showDiag(id) {
   let inspectData = null;
   let selectedTokIdx = 0;
   let serverMode = false;
+  let realBrowserGPT = null;
 
   const esc = (s) => String(s)
     .replace(/&/g, '&amp;')
@@ -2907,6 +2909,238 @@ function showDiag(id) {
     return attentions;
   }
 
+  /* ── Pure-JS Real Transformer Engine (from assets/model_web.js) ── */
+  function initBrowserGPT() {
+    const raw = window.MINI_GPT_WEIGHTS;
+    if (!raw || !raw.tensors || !raw.itos) return null;
+
+    const cfg = raw.config;
+    const V = raw.vocab_size;
+    const C = cfg.n_embd;
+    const T_max = cfg.block_size;
+    const nLayer = cfg.n_layer;
+    const nHead = cfg.n_head;
+    const headSize = C / nHead;
+    const itos = raw.itos;
+    const stoi = new Map();
+    itos.forEach((ch, i) => stoi.set(ch, i));
+
+    const decoded = new Map();
+    function getTensor(name) {
+      if (decoded.has(name)) return decoded.get(name);
+      const t = raw.tensors[name];
+      const bin = atob(t.b64);
+      const buf = new ArrayBuffer(bin.length);
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const i16 = new Int16Array(buf);
+      const f32 = new Float32Array(i16.length);
+      const s = t.scale;
+      for (let i = 0; i < i16.length; i++) f32[i] = i16[i] * s;
+      decoded.set(name, f32);
+      return f32;
+    }
+
+    function layerNorm(x, w, b, T, dim) {
+      const out = new Float32Array(T * dim);
+      const eps = 1e-5;
+      for (let t = 0; t < T; t++) {
+        const off = t * dim;
+        let mean = 0;
+        for (let c = 0; c < dim; c++) mean += x[off + c];
+        mean /= dim;
+        let varSum = 0;
+        for (let c = 0; c < dim; c++) {
+          const d = x[off + c] - mean;
+          varSum += d * d;
+        }
+        const invStd = 1 / Math.sqrt(varSum / dim + eps);
+        for (let c = 0; c < dim; c++) {
+          out[off + c] = ((x[off + c] - mean) * invStd) * w[c] + b[c];
+        }
+      }
+      return out;
+    }
+
+    function linear(x, w, b, T, inDim, outDim) {
+      const out = new Float32Array(T * outDim);
+      for (let t = 0; t < T; t++) {
+        const xOff = t * inDim;
+        const yOff = t * outDim;
+        for (let o = 0; o < outDim; o++) {
+          let sum = b ? b[o] : 0;
+          const wOff = o * inDim;
+          for (let i = 0; i < inDim; i++) {
+            sum += x[xOff + i] * w[wOff + i];
+          }
+          out[yOff + o] = sum;
+        }
+      }
+      return out;
+    }
+
+    function forward(ids, collectAttn) {
+      const T = ids.length;
+      const tokW = getTensor('token_embedding_table.weight');
+      const posW = getTensor('position_embedding_table.weight');
+      const x = new Float32Array(T * C);
+      for (let t = 0; t < T; t++) {
+        const tokOff = ids[t] * C;
+        const posOff = t * C;
+        const xOff = t * C;
+        for (let c = 0; c < C; c++) {
+          x[xOff + c] = tokW[tokOff + c] + posW[posOff + c];
+        }
+      }
+
+      const attentions = collectAttn ? [] : null;
+      const scale = 1 / Math.sqrt(headSize);
+
+      for (let l = 0; l < nLayer; l++) {
+        const prefix = `blocks.${l}`;
+        const ln1x = layerNorm(x, getTensor(`${prefix}.ln1.weight`), getTensor(`${prefix}.ln1.bias`), T, C);
+        const catHeads = new Float32Array(T * C);
+        const layerAttns = collectAttn ? [] : null;
+
+        for (let h = 0; h < nHead; h++) {
+          const hp = `${prefix}.sa.heads.${h}`;
+          const k = linear(ln1x, getTensor(`${hp}.key.weight`), null, T, C, headSize);
+          const q = linear(ln1x, getTensor(`${hp}.query.weight`), null, T, C, headSize);
+          const v = linear(ln1x, getTensor(`${hp}.value.weight`), null, T, C, headSize);
+
+          const headMat = collectAttn ? [] : null;
+          for (let t = 0; t < T; t++) {
+            const wei = new Float32Array(t + 1);
+            let maxW = -Infinity;
+            const qOff = t * headSize;
+            for (let j = 0; j <= t; j++) {
+              const kOff = j * headSize;
+              let dot = 0;
+              for (let d = 0; d < headSize; d++) dot += q[qOff + d] * k[kOff + d];
+              const wVal = dot * scale;
+              wei[j] = wVal;
+              if (wVal > maxW) maxW = wVal;
+            }
+            let sumExp = 0;
+            for (let j = 0; j <= t; j++) {
+              wei[j] = Math.exp(wei[j] - maxW);
+              sumExp += wei[j];
+            }
+            for (let j = 0; j <= t; j++) wei[j] /= sumExp;
+
+            if (collectAttn) {
+              const row = new Array(T).fill(0);
+              for (let j = 0; j <= t; j++) row[j] = Number(wei[j].toFixed(4));
+              headMat.push(row);
+            }
+
+            const outOff = t * C + h * headSize;
+            for (let j = 0; j <= t; j++) {
+              const w = wei[j];
+              const vOff = j * headSize;
+              for (let d = 0; d < headSize; d++) {
+                catHeads[outOff + d] += w * v[vOff + d];
+              }
+            }
+          }
+          if (collectAttn) layerAttns.push(headMat);
+        }
+        if (collectAttn) attentions.push(layerAttns);
+
+        const saOut = linear(catHeads, getTensor(`${prefix}.sa.proj.weight`), getTensor(`${prefix}.sa.proj.bias`), T, C, C);
+        for (let i = 0; i < x.length; i++) x[i] += saOut[i];
+
+        const ln2x = layerNorm(x, getTensor(`${prefix}.ln2.weight`), getTensor(`${prefix}.ln2.bias`), T, C);
+        const ffn1 = linear(ln2x, getTensor(`${prefix}.ffwd.net.0.weight`), getTensor(`${prefix}.ffwd.net.0.bias`), T, C, 4 * C);
+        for (let i = 0; i < ffn1.length; i++) if (ffn1[i] < 0) ffn1[i] = 0; // ReLU
+        const ffn2 = linear(ffn1, getTensor(`${prefix}.ffwd.net.2.weight`), getTensor(`${prefix}.ffwd.net.2.bias`), T, 4 * C, C);
+        for (let i = 0; i < x.length; i++) x[i] += ffn2[i];
+      }
+
+      const lnfx = layerNorm(x, getTensor('ln_f.weight'), getTensor('ln_f.bias'), T, C);
+      const logits = linear(lnfx, getTensor('lm_head.weight'), getTensor('lm_head.bias'), T, C, V);
+      return { logits, attentions };
+    }
+
+    function encodePrompt(prompt) {
+      const chars = [];
+      const ids = [];
+      for (const ch of String(prompt || '')) {
+        if (stoi.has(ch)) {
+          chars.push(ch);
+          ids.push(stoi.get(ch));
+        }
+      }
+      if (ids.length === 0) {
+        const nl = stoi.has('\n') ? stoi.get('\n') : 0;
+        return { chars: [itos[nl]], ids: [nl] };
+      }
+      return {
+        chars: chars.slice(-T_max),
+        ids: ids.slice(-T_max)
+      };
+    }
+
+    function softmaxLogits(lastLogits, temperature, topK) {
+      const temp = Math.max(0.05, Number(temperature) || 0.8);
+      const k = Number(topK) > 0 ? Math.floor(Number(topK)) : 0;
+      let entries = [];
+      for (let i = 0; i < V; i++) {
+        entries.push({ id: i, token: itos[i], logit: lastLogits[i] });
+      }
+      entries.sort((a, b) => b.logit - a.logit);
+      if (k > 0 && k < entries.length) entries = entries.slice(0, k);
+      const maxScaled = entries[0].logit / temp;
+      let sumExp = 0;
+      for (const e of entries) {
+        e.exp = Math.exp(e.logit / temp - maxScaled);
+        sumExp += e.exp;
+      }
+      return entries.map(e => ({
+        id: e.id,
+        token: e.token,
+        logit: Number(e.logit.toFixed(3)),
+        prob: e.exp / sumExp
+      }));
+    }
+
+    return {
+      params: 207617,
+      generate(prompt, tokens, temperature, topK) {
+        const t0 = performance.now();
+        const numTokens = Math.max(1, Math.min(400, parseInt(tokens, 10) || 160));
+        let { ids } = encodePrompt(prompt);
+        let generated = '';
+        for (let step = 0; step < numTokens; step++) {
+          const ctx = ids.slice(-T_max);
+          const { logits } = forward(ctx, false);
+          const lastOff = (ctx.length - 1) * V;
+          const dist = softmaxLogits(logits.subarray(lastOff, lastOff + V), temperature, topK);
+          const nextTok = sampleFromDist(dist);
+          generated += nextTok;
+          ids.push(stoi.get(nextTok));
+        }
+        return {
+          prompt: String(prompt || ''),
+          generated,
+          new_tokens: numTokens,
+          elapsed_ms: Math.max(1, Math.round(performance.now() - t0))
+        };
+      },
+      inspect(prompt, temperature, topK) {
+        const { chars, ids } = encodePrompt(prompt);
+        const { logits, attentions } = forward(ids, true);
+        const lastOff = (ids.length - 1) * V;
+        const dist = softmaxLogits(logits.subarray(lastOff, lastOff + V), temperature, topK);
+        return {
+          tokens: chars,
+          top_predictions: dist.slice(0, 8),
+          attentions
+        };
+      }
+    };
+  }
+
   function browserInspect(prompt, temperature, topK) {
     const raw = String(prompt || '');
     const clipped = raw.length > 64 ? raw.slice(-64) : raw;
@@ -2975,6 +3209,12 @@ function showDiag(id) {
         });
         data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Inspect failed');
+      } else if (realBrowserGPT) {
+        data = realBrowserGPT.inspect(
+          promptEl.value,
+          parseFloat(tempEl.value),
+          parseInt(topkEl.value, 10) || null
+        );
       } else {
         data = browserInspect(
           promptEl.value,
@@ -3038,6 +3278,13 @@ function showDiag(id) {
         });
         data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Generation failed');
+      } else if (realBrowserGPT) {
+        data = realBrowserGPT.generate(
+          promptEl.value,
+          parseInt(tokensEl.value, 10),
+          parseFloat(tempEl.value),
+          parseInt(topkEl.value, 10) || null
+        );
       } else {
         data = browserGenerate(
           promptEl.value,
@@ -3047,7 +3294,7 @@ function showDiag(id) {
         );
       }
 
-      const modeTag = serverMode ? '' : ' · Browser Demo Mode';
+      const modeTag = serverMode ? '' : (realBrowserGPT ? ' · Real 207K Transformer in Browser' : ' · Browser Demo Mode');
       outEl.innerHTML = `<span class="prompt-echo">${esc(data.prompt)}</span>${esc(data.generated)}\n\n<span style="color:var(--muted);font-size:0.75rem">— ${data.new_tokens} tokens in ${data.elapsed_ms} ms${modeTag}</span>`;
       await runInspect();
     } catch (err) {
@@ -3061,11 +3308,20 @@ function showDiag(id) {
 
   function enableBrowserDemoMode() {
     serverMode = false;
-    statusEl.className = 'live-badge offline';
-    statusEl.textContent = '🟡 Browser Demo Mode (Zero Setup)';
-    btnGen.disabled = false;
-    btnInspect.disabled = false;
-    outEl.textContent = 'Ready in Browser Demo Mode! Click "Generate Text" or "Inspect Next Token & Attention" — zero setup required (or run python server.py for PyTorch weights).';
+    realBrowserGPT = initBrowserGPT();
+    if (realBrowserGPT) {
+      statusEl.className = 'live-badge online';
+      statusEl.textContent = `🟢 Browser Neural Net: ${realBrowserGPT.params.toLocaleString()} params (Real Trained Model)`;
+      btnGen.disabled = false;
+      btnInspect.disabled = false;
+      outEl.textContent = 'Ready! Running the real 207K-param Shakespeare Transformer directly in your browser — zero setup!';
+    } else {
+      statusEl.className = 'live-badge offline';
+      statusEl.textContent = '🟡 Browser Demo Mode (Zero Setup)';
+      btnGen.disabled = false;
+      btnInspect.disabled = false;
+      outEl.textContent = 'Ready in Browser Demo Mode! Click "Generate Text" or "Inspect Next Token & Attention" — zero setup required (or run python server.py for PyTorch weights).';
+    }
   }
 
   fetch('/api/status')

@@ -43,7 +43,7 @@ No terminal, Python, or installation needed:
 1. **Online:** Enable **GitHub Pages** on this repo (`Settings → Pages → Deploy from branch: main`) and share the URL.
 2. **Offline:** Double-click `index.html` to open it in any browser.
 
-The **Plain English** guide, **BPE / SFT** demos, **Quick Checks**, **Glossary**, and **Browser Demo Mode** Shakespeare playground all work 100% client-side.
+The **Plain English** guide, **BPE / SFT** demos, **Quick Checks**, **Glossary**, and the **real 207K-parameter Shakespeare Transformer** (via `assets/model_web.js`) all run 100% client-side in your browser.
 
 ---
 
@@ -117,10 +117,14 @@ Then open **http://127.0.0.1:8888** in your browser to interact with the visual 
 mini_llm/
 ├── index.html          # Interactive visual learning guide + live playground
 ├── server.py           # Local HTTP server + JSON API for live model inference
+├── export_web.py       # Export checkpoints/model.pt → assets/model_web.js
 ├── model.py            # GPT architecture (Head, MultiHeadAttention, Block, GPTLanguageModel)
 ├── train.py            # Training loop with AdamW optimizer
 ├── generate.py         # Text generation with temperature + top-k sampling
 ├── requirements.txt    # PyTorch only
+│
+├── assets/
+│   └── model_web.js    # Quantized 207K-param weights for zero-setup browser inference
 │
 ├── architecture/
 │   └── index.html      # 9-layer Modern AI Development Architecture diagram
